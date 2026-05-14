@@ -116,11 +116,19 @@ price: 3500                   # required when purchaseMode=priced
 dimensions: "42 × 15 × 12 cm"
 material: "Cast bronze, lost-wax method"
 editionInfo: "Edition of 7"
+group: "summer-bronze"        # optional — groups products into a Shopify series collection
 ```
 
 **Ordering products:** Rename folders with a numeric prefix (`01-`, `02-`) to
 control the sequence. The tool sorts product folders alphabetically, so prefixes
 give you deterministic ordering without editing any YAML file.
+
+**Grouping into series:** Set `group` to the same slug on multiple products to
+collect them into a named series collection on Shopify (e.g. `group: "summer-bronze"`
+creates a "Summer Bronze" collection containing all products with that group value).
+Every product always appears in the main artist collection regardless of grouping.
+Leave `group` out for standalone products. The slug must be lowercase letters,
+numbers, and hyphens only (e.g. `summer-bronze`, not `Summer Bronze`).
 
 ## Commands
 

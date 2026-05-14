@@ -11,6 +11,7 @@ export interface TestProduct {
   dimensions?: string;
   material?: string;
   editionInfo?: string;
+  group?: string;
   imageFiles?: string[];
 }
 
@@ -71,6 +72,7 @@ export async function createTestInputDir(opts: TestArtistInput = {}): Promise<st
       ...(product.dimensions !== undefined && { dimensions: product.dimensions }),
       ...(product.material !== undefined && { material: product.material }),
       ...(product.editionInfo !== undefined && { editionInfo: product.editionInfo }),
+      ...(product.group !== undefined && { group: product.group }),
     };
     await writeFile(join(productDir, 'product.yaml'), toYaml(productYaml));
 

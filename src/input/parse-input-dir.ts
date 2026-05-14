@@ -226,6 +226,7 @@ export async function parseInputDir(inputDirPath: string): Promise<ParseInputRes
       dimensions: productYaml.dimensions ?? null,
       material: productYaml.material ?? null,
       editionInfo: productYaml.editionInfo ?? null,
+      group: productYaml.group ?? null,
     });
   }
 

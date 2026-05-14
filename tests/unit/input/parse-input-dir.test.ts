@@ -83,6 +83,40 @@ describe('parseInputDir — valid input [Story 2.1, FR1–FR3]', () => {
     expect(product.price).toBeNull();
   });
 
+  it('reads group field from product.yaml [Amendment Decision 1.2 #7]', async () => {
+    const result = await parseInputDir(join(FIXTURES, 'valid-input'));
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    expect(result.data.products[0].group).toBe('summer-bronze');
+    expect(result.data.products[1].group).toBeNull();
+  });
+
+  it('rejects invalid group slug (spaces or uppercase)', async () => {
+    const dir = await createTestInputDir({
+      products: [
+        {
+          folderName: '01-bad-group',
+          name: 'Bad Group Product',
+          purchaseMode: 'priced',
+          price: 100,
+          imageFiles: ['01_hero.jpg'],
+        },
+      ],
+    });
+    const { writeFile } = await import('node:fs/promises');
+    const { join: pathJoin } = await import('node:path');
+    await writeFile(
+      pathJoin(dir, '01-bad-group', 'product.yaml'),
+      'name: "Bad"\npurchaseMode: priced\nprice: 100\ngroup: "Summer Bronze"\n',
+    );
+
+    const result = await parseInputDir(dir);
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.errors.some((e) => e.message.toLowerCase().includes('slug'))).toBe(true);
+  });
+
   it('detects optional collection image when present', async () => {
     const dir = await createTestInputDir({ includeCollectionImage: true });
     const result = await parseInputDir(dir);

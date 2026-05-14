@@ -16,6 +16,7 @@ export const ArtistYamlSchema = z.object({
 /**
  * Schema for `<product-folder>/product.yaml`.
  * The productSlug is derived from the folder name, not stored in the YAML.
+ * [Amendment Decision 1.2 #7]
  */
 export const ProductYamlSchema = z.object({
   name: z.string(),
@@ -24,6 +25,9 @@ export const ProductYamlSchema = z.object({
   dimensions: nullableOptional(z.string()),
   material: nullableOptional(z.string()),
   editionInfo: nullableOptional(z.string()),
+  group: nullableOptional(
+    z.string().regex(/^[a-z0-9-]+$/, 'group must be a lowercase slug (e.g. "summer-bronze")'),
+  ),
 });
 
 /**

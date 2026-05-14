@@ -1704,3 +1704,100 @@ Architecture workflow complete. All 8 architectural decisions locked. 51 of 52 F
 7. **Mark — Lovable prompt structure validation** (Decision 5) — first generated prompt fed to actual Lovable session, iterate if needed.
 
 All other decisions are fully locked and require no further confirmation.
+
+---
+
+## Amendment — Decision 1.2 #7: Product Grouping via Series Collections
+
+**Date:** 2026-05-14  
+**Status:** Locked  
+**Requested by:** Mark
+
+### Decision
+
+Products may optionally declare a `group` field (a URL-safe slug string, e.g. `"summer-bronze"`). Products that share a `group` value form a named **series collection** in Shopify.
+
+**Collection assignment rules (non-negotiable):**
+- Every product, grouped or not, is always assigned to the **artist collection** (unchanged from Decision 2).
+- Grouped products are additionally assigned to their **series collection**.
+- There is no catch-all / "Works" collection. Ungrouped products live in the artist collection only.
+
+### Input Layer Changes
+
+`product.yaml` gains one optional field:
+
+```yaml
+group: "summer-bronze"   # optional; omit for standalone products
+```
+
+The series collection title is derived automatically: slug → title-cased label (e.g. `summer-bronze` → `"Summer Bronze"`). No separate `groupLabel` field needed — this keeps `product.yaml` minimal.
+
+`ProductYamlSchema` (`src/schemas/input.ts`):
+
+```typescript
+group: nullableOptional(z.string().regex(/^[a-z0-9-]+$/, 'group must be a lowercase slug'))
+```
+
+`ProductInput` in `src/schemas/shared.ts`:
+
+```typescript
+group: nullableOptional(z.string())
+  .describe('Series slug. Products sharing this value are assigned to a named series collection in Shopify in addition to the artist collection. Null = artist collection only.')
+```
+
+### Executor / Payload Layer Changes
+
+`ShopifyPayloadsSchema` gains a `seriesCollections` array alongside `artistCollection`:
+
+```typescript
+export const ShopifyPayloadsSchema = z.object({
+  artistSlug: z.string(),
+  artistCollection: z.object({ ... }),  // unchanged
+  seriesCollections: z.array(z.object({
+    handle: z.string(),           // e.g. "elena-voss--summer-bronze"
+    title: z.string(),            // e.g. "Summer Bronze"
+    productSlugs: z.array(z.string()),  // slugs of products in this series
+  })),
+  products: z.array(ShopifyProductPayload),  // unchanged; each product now has collectionHandles[]
+});
+```
+
+Each `ShopifyProductPayload` gains a `collectionHandles` field (replacing the single `collectionHandle`):
+
+```typescript
+collectionHandles: z.array(z.string())
+  .describe('Collections this product belongs to. Always includes the artist collection handle. Also includes its series collection handle if group is set.')
+```
+
+**Series collection handle convention:** `{artistSlug}--{groupSlug}` — namespaced under the artist to avoid cross-artist handle collisions in Shopify.
+
+### Push Layer Changes
+
+The Shopify push client:
+1. Creates (or skips-if-exists) the artist collection — unchanged.
+2. For each unique `group` value in the run, creates (or skips-if-exists) its series collection using the same idempotency pattern (`adi_s.series_slug` metafield on the collection).
+3. Assigns each product to all collections in its `collectionHandles[]`.
+
+### Research Agent (Non-Binding Suggestions)
+
+The Research Agent may emit a `groupingSuggestions[]` field in `ResearchReportSchema`:
+
+```typescript
+groupingSuggestions: z.array(z.object({
+  productSlugs: z.array(z.string()),
+  rationale: z.string(),
+})).optional()
+```
+
+These appear in the CLI review summary as informational hints. They never auto-set the `group` field. Mark controls grouping exclusively through `product.yaml`.
+
+### Shopify / Theme Layer
+
+Shopify does not support native parent/child collection relationships. Series collections are flat Shopify collections. The Lovable prompt receives the `seriesCollections` structure so it can render series navigation on the artist page (e.g. "Browse by series: Summer Bronze | Untitled Figures"), with each series linking to its own collection URL. This is standard gallery theme practice.
+
+### What Does NOT Change
+
+- Products remain individual Shopify products. No Combined Listings / variant merging.
+- Idempotency key is still `adi_s.product_slug` per product — unchanged.
+- `push_log.json` logs per-product — unchanged.
+- `purchaseMode` flows per-product — unchanged. QA does not require same `purchaseMode` within a group (a series may mix priced and contact-for-price pieces).

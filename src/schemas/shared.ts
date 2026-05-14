@@ -35,7 +35,7 @@ export const Image = z.object({
 
 /**
  * Founder-provided product data. Treated as verified ground truth for all agents.
- * [Decision 1.2, AR9]
+ * [Decision 1.2, AR9, Amendment Decision 1.2 #7]
  */
 export const ProductInput = z
   .object({
@@ -47,6 +47,9 @@ export const ProductInput = z
     dimensions: nullableOptional(z.string()),
     material: nullableOptional(z.string()),
     editionInfo: nullableOptional(z.string()),
+    group: nullableOptional(z.string()).describe(
+      'Series slug. Products sharing this value are assigned to a named series collection in Shopify in addition to the artist collection. Null = artist collection only.',
+    ),
   })
   .describe('Founder-provided product data. Treated as verified ground truth.');
 
