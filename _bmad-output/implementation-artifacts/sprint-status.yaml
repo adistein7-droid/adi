@@ -24,7 +24,7 @@
 #   - done: Retrospective has been completed
 
 generated: "2026-05-09T12:00:00Z"
-last_updated: "2026-05-14T16:38:00Z"
+last_updated: "2026-05-14T17:30:00Z"
 project: adi_s
 project_key: NOKEY
 tracking_system: file-system
@@ -45,25 +45,25 @@ development_status:
   2-3-validation-only-path-and-exit-codes: done
   epic-2-retrospective: optional
 
-  epic-3: backlog
-  3-1-research-zod-schemas-and-fixtures: backlog
-  3-2-generic-runagent-research-descriptor: backlog
-  3-3-research-prompt-template-and-behavioral-frs: backlog
-  3-4-persist-research-artifact-to-run-directory: backlog
+  epic-3: done
+  3-1-research-zod-schemas-and-fixtures: done
+  3-2-generic-runagent-research-descriptor: done
+  3-3-research-prompt-template-and-behavioral-frs: done
+  3-4-persist-research-artifact-to-run-directory: done
   epic-3-retrospective: optional
 
-  epic-4: backlog
-  4-1-brand-rules-loader: backlog
-  4-2-content-schemas-and-prompt-template: backlog
-  4-3-content-agent-integration: backlog
-  4-4-persist-content-package: backlog
+  epic-4: done
+  4-1-brand-rules-loader: done
+  4-2-content-schemas-and-prompt-template: done
+  4-3-content-agent-integration: done
+  4-4-persist-content-package: done
   epic-4-retrospective: optional
 
   epic-5: backlog
   5-1-qa-schemas-and-descriptor: backlog 
 
-  epic-6: backlog
-  6-1-run-directory-lifecycle-and-manifest: backlog
+  epic-6: in-progress
+  6-1-run-directory-lifecycle-and-manifest: done
   6-2-executor-payloads-and-shopifypayloadsschema: backlog
   6-3-render-pipeline-preview-lovable: backlog
   6-4-standalone-adi-s-render: backlog

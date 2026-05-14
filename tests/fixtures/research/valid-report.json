@@ -1,0 +1,32 @@
+{
+  "verifiedFacts": {
+    "artistName": "Elena Voss",
+    "publicSocialLinks": [
+      { "platform": "instagram", "url": "https://instagram.com/elenavoss" }
+    ],
+    "quotedFromArtist": [],
+    "founderProvidedNotes": "Elena works in cast bronze using the lost-wax method. Berlin studio."
+  },
+  "inferredAnalysis": {
+    "visualStyle": ["sculptural", "minimalist", "tactile", "bronze-cast"],
+    "collectorAppeal": "Appeals to collectors seeking contemporary sculpture with material integrity. The lost-wax method signals craft lineage and limited production.",
+    "pageMoodRecommendation": {
+      "palette": ["#2C2C2C", "#8B7355", "#F5F0E8", "#C4A882"],
+      "moodKeywords": ["warm", "considered", "material", "intimate"],
+      "rationale": "Bronze tones with off-white ground evokes the foundry and the gallery simultaneously."
+    },
+    "designLanguageImagery": [
+      {
+        "url": "https://elenavoss.com/studio.jpg",
+        "sourceDescription": "Artist in studio with bronze casting tools",
+        "citation": "elenavoss.com/about",
+        "rationale": "Establishes the material practice and studio context",
+        "type": "studio",
+        "confidence": 0.85
+      }
+    ]
+  },
+  "dataConfidence": "medium",
+  "lowConfidenceReasons": ["Limited public exhibition history found"],
+  "groupingSuggestions": null
+}

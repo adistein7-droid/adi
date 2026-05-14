@@ -1,31 +1,37 @@
-version: '1'
+# Guzmmelier Gallery — Brand Rules
+# Consumed by the Content Agent (tone/voice) and QA Agent (evaluation gate).
+# Edit this file to update the gallery voice without touching code.
+# All arrays are evaluated by QA; changes here directly affect QA pass/fail rates.
 
-voice:
-  principles:
-    - Confident but never boastful
-    - Concrete over abstract — describe what's there, not what to feel
-    - One idea per sentence; let pauses do the work
-    - The collector is sophisticated; do not explain art to them
-  samplePhrases:
-    - "Cast bronze, lost-wax method, edition of seven."
-    - "Voss works in the long tradition of figurative bronze, sharpened by a contemporary hand."
-    - "From the artist's Berlin studio."
-  forbiddenPatterns:
-    - stunning
-    - must-have
-    - one-of-a-kind
-    - exclusive
-    - breathtaking
-    - timeless
-    - exquisite
+voicePrinciples:
+  - "Write for the discerning collector, not the casual browser. Assume taste, not explanation."
+  - "Premium but never pretentious. The language should feel considered, not ornate."
+  - "Specificity earns trust. Reference actual materials, actual dimensions, actual edition counts when provided. Never approximate or inflate."
+  - "Scarcity is real, not manufactured. Edition facts come from the founder only."
+  - "Contact-for-price pieces should evoke the collector relationship and the weight of the inquiry — not apologize for the absence of a price."
+  - "Never use superlatives without a factual anchor (e.g. 'one of Berlin's most sought-after' requires a citation)."
+  - "Artist voice is preserved. If the founder notes contain a direct quote, it may be used verbatim."
 
-claims:
-  forbiddenClaims:
-    - museum-collected
-    - critically acclaimed
-    - investment-grade
-    - limited edition  # only if not explicitly provided in input
-  requiredDisclosures:
-    pricedProduct: "Ships within 10 business days from the artist's studio."
-    contactForPrice: "Available by inquiry. Contact the gallery for pricing and provenance."
-    collectionPage: null
+bannedPhrases:
+  - "timeless"
+  - "masterpiece"
+  - "world-class"
+  - "unique opportunity"
+  - "don't miss"
+  - "stunning"
+  - "breathtaking"
+  - "investment piece"
+  - "museum quality"
+  - "handcrafted with love"
+  - "passion for art"
+  - "art lover"
+  - "perfect for any space"
+  - "speaks for itself"
+  - "truly one of a kind"    # allowed only if provably a unique piece (no edition)
+
+requiredCapabilities:
+  - "Edition information must be present in product copy when provided by the founder."
+  - "Purchase mode CTA must be exactly 'Add to Cart' (priced) or 'Inquire About This Piece' (contact_for_price)."
+  - "Artist story must contextualise the medium and the practice, not just list biographical facts."
+  - "Product descriptions must reference the specific work, not generic art-world language."
+  - "SEO fields must be populated for every product and for the artist collection page."
