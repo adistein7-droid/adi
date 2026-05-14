@@ -1,15 +1,22 @@
 import { z } from 'zod/v4';
 import { nullableOptional } from './_helpers.js';
-import { PurchaseMode, Image, SEOFields } from './shared.js';
+import { PurchaseMode, Image, SEOFields, ProductInput } from './shared.js';
 import { ContentPackageSchema } from './content.js';
 
 /**
  * Input to the Executor Agent.
+ * `artistSlug` is derived from the input directory name and used as the collection handle.
+ * `founderProducts` carries the original structured ProductInput data (price, images,
+ * dimensions, material, editionInfo, group) needed for Shopify payload assembly.
  * [Decision 1.2, Story 6.2]
  */
 export const ExecutorInputSchema = z.object({
   contentPackage: ContentPackageSchema,
   qaReport: z.object({ status: z.enum(['pass', 'warning']) }),
+  artistSlug: z.string().describe('Kebab-case artist identifier. Used as collection handle.'),
+  founderProducts: z.array(ProductInput).describe(
+    'Original ProductInput for each product. Provides price, images, material, dimensions, editionInfo, group — none of which survive in ContentPackage.',
+  ),
   shopifyConfig: z.object({
     defaultVendor: z.string(),
     artistCollectionPrefix: z.string(),
@@ -85,5 +92,6 @@ export const ShopifyPayloadsSchema = z.object({
   products: z.array(ShopifyProductPayload),
 });
 
+export type ExecutorInput = z.infer<typeof ExecutorInputSchema>;
 export type ShopifyPayloads = z.infer<typeof ShopifyPayloadsSchema>;
 export type ShopifyProductPayloadType = z.infer<typeof ShopifyProductPayload>;

@@ -24,7 +24,7 @@
 #   - done: Retrospective has been completed
 
 generated: "2026-05-09T12:00:00Z"
-last_updated: "2026-05-14T17:30:00Z"
+last_updated: "2026-05-14T18:05:00Z"
 project: adi_s
 project_key: NOKEY
 tracking_system: file-system
@@ -59,12 +59,14 @@ development_status:
   4-4-persist-content-package: done
   epic-4-retrospective: optional
 
-  epic-5: backlog
-  5-1-qa-schemas-and-descriptor: backlog 
+  epic-5: done
+  5-1-qa-schemas-and-descriptor: done
+  5-2-qa-evaluations-and-messaging: done
+  5-3-orchestrator-respects-qa-gate: done 
 
   epic-6: in-progress
   6-1-run-directory-lifecycle-and-manifest: done
-  6-2-executor-payloads-and-shopifypayloadsschema: backlog
+  6-2-executor-payloads-and-shopifypayloadsschema: done
   6-3-render-pipeline-preview-lovable: backlog
   6-4-standalone-adi-s-render: backlog
   epic-6-retrospective: optional

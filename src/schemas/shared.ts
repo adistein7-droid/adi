@@ -6,13 +6,13 @@ export const PurchaseMode = z.enum(['priced', 'contact_for_price']);
 
 export const SocialLink = z.object({
   platform: z.string(),
-  url: z.string().url(),
+  url: z.string().describe('Full URL including https://'),
 });
 
 export const SourceQuote = z
   .object({
     text: z.string(),
-    sourceUrl: z.string().url(),
+    sourceUrl: z.string().describe('Full URL to the source page'),
   })
   .describe('A direct quote with verifiable URL. Used as evidence for verified facts.');
 
@@ -52,6 +52,8 @@ export const ProductInput = z
     ),
   })
   .describe('Founder-provided product data. Treated as verified ground truth.');
+
+export type ProductInputType = z.infer<typeof ProductInput>;
 
 export const SEOFields = z.object({
   metaTitle: z.string().max(70),

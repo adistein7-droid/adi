@@ -76,7 +76,7 @@ describe('ResearchReportSchema [Story 3.1, FR12, Decision 1.2 amendment]', () =>
     expect(Array.isArray(result.data.inferredAnalysis.designLanguageImagery)).toBe(true);
   });
 
-  it('rejects designLanguageImagery with invalid url', () => {
+  it('accepts designLanguageImagery with any string url (uri format removed for OpenAI compatibility)', () => {
     const result = ResearchReportSchema.safeParse({
       verifiedFacts: { artistName: 'Test', publicSocialLinks: [], quotedFromArtist: [], founderProvidedNotes: null },
       inferredAnalysis: {
@@ -89,7 +89,9 @@ describe('ResearchReportSchema [Story 3.1, FR12, Decision 1.2 amendment]', () =>
       lowConfidenceReasons: null,
       groupingSuggestions: null,
     });
-    expect(result.success).toBe(false);
+    // z.string().url() was replaced with z.string() because OpenAI's structured output
+    // API rejects JSON schemas containing "format": "uri". URL correctness is the model's responsibility.
+    expect(result.success).toBe(true);
   });
 
   it('accepts null groupingSuggestions', async () => {

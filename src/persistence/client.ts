@@ -47,6 +47,14 @@ export class PersistenceClient {
     await rename(tmp, dest);
   }
 
+  async writeBinary(filename: string, data: Buffer): Promise<void> {
+    const dest = join(this.runDir, filename);
+    await mkdir(dirname(dest), { recursive: true });
+    const tmp = `${dest}.${randomBytes(4).toString('hex')}.tmp`;
+    await writeFile(tmp, data);
+    await rename(tmp, dest);
+  }
+
   async appendText(filename: string, content: string): Promise<void> {
     const dest = join(this.runDir, filename);
     await mkdir(dirname(dest), { recursive: true });

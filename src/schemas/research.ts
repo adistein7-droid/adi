@@ -19,7 +19,7 @@ export const ResearchInputSchema = z.object({
  * Never flows to Content, QA, or Shopify payloads. [Decision 5 #5, Decision 1.2 amendment]
  */
 export const DesignLanguageImageSchema = z.object({
-  url: z.string().url(),
+  url: z.string().describe('Full URL to the image, including https://'),
   sourceDescription: z.string().describe(
     'Brief human description, e.g. "Artist portrait at studio, 2024"',
   ),

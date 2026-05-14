@@ -10,6 +10,10 @@
  *   3 — Push failure
  */
 
+import { QABlockedError } from './qa-blocked-error.js';
+
+export { QABlockedError };
+
 export class ConfigError extends Error {
   readonly kind = 'config';
   constructor(
@@ -33,7 +37,9 @@ export class AgentError extends Error {
       | 'config_missing',
     public readonly cause?: unknown,
   ) {
-    super(`Agent '${agentName}' failed with kind '${errorKind}'`);
+    const causeMsg = cause instanceof Error ? cause.message : cause != null ? String(cause) : null;
+    const detail = causeMsg ? `\n  Cause: ${causeMsg}` : '';
+    super(`Agent '${agentName}' failed with kind '${errorKind}'${detail}`);
     this.name = 'AgentError';
   }
 }
@@ -57,9 +63,9 @@ export interface ValidationIssue {
  * Unknown errors default to 1 (safe default per Decision 4 #8).
  */
 export function mapErrorToExitCode(error: unknown): number {
+  if (error instanceof QABlockedError) return 2;
   if (error instanceof ConfigError) return 1;
   if (error instanceof InputValidationError) return 1;
   if (error instanceof AgentError) return 1;
-  // QA blocked is not an exception — handled at orchestrator level
   return 1;
 }

@@ -36,6 +36,32 @@ describe('interpolate [Story 3.3, Decision 1.1 #11]', () => {
     const result = interpolate('{{name}} is {{name}}', { name: 'Elena' });
     expect(result).toBe('Elena is Elena');
   });
+
+  it('serialises a plain object as pretty-printed JSON', () => {
+    const result = interpolate('Config: {{cfg}}', { cfg: { ns: 'adi_s', key: 'slug' } });
+    expect(result).toContain('"ns": "adi_s"');
+    expect(result).toContain('"key": "slug"');
+  });
+
+  it('serialises an array of objects as pretty-printed JSON', () => {
+    const result = interpolate('Products: {{items}}', {
+      items: [{ name: 'A' }, { name: 'B' }],
+    });
+    expect(result).toContain('"name": "A"');
+    expect(result).toContain('"name": "B"');
+  });
+
+  it('resolves a dotted-path placeholder', () => {
+    const result = interpolate('NS: {{cfg.namespace}}', {
+      cfg: { namespace: 'adi_s', version: 1 },
+    });
+    expect(result).toBe('NS: adi_s');
+  });
+
+  it('leaves dotted path as-is when intermediate key is missing', () => {
+    const result = interpolate('Val: {{a.b.c}}', { a: {} });
+    expect(result).toBe('Val: {{a.b.c}}');
+  });
 });
 
 describe('clearPromptCache', () => {

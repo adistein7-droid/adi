@@ -1,18 +1,15 @@
 import { z } from 'zod/v4';
+import { BrandRulesSchema } from './brand-rules.js';
 import { nullableOptional } from './_helpers.js';
 import { ContentPackageSchema } from './content.js';
 
 /**
  * Input to the QA Agent: the content package plus brand rules.
- * [Decision 1.2, Story 5.1]
+ * `brandRules` matches `config/brand-rules.yaml` via `BrandRulesSchema`. [Story 5.1]
  */
 export const QAInputSchema = z.object({
   contentPackage: ContentPackageSchema,
-  brandRules: z.object({
-    voicePrinciples: z.array(z.string()),
-    bannedPhrases: z.array(z.string()),
-    requiredCapabilities: z.array(z.string()),
-  }),
+  brandRules: BrandRulesSchema,
 });
 
 /**

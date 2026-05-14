@@ -1,0 +1,80 @@
+{
+  "artistSlug": "elena-voss",
+  "artistCollection": {
+    "handle": "elena-voss",
+    "title": "Elena Voss",
+    "bodyHtml": "<p>Elena Voss works in cast bronze from her Berlin studio, using the lost-wax method noted in the founder materials. Her practice emphasizes material weight and surface variation rather than spectacle.</p>",
+    "metafields": [
+      {
+        "namespace": "adi_s",
+        "key": "collector_angle",
+        "type": "multi_line_text_field",
+        "value": "Appeals to collectors seeking contemporary sculpture with material integrity. The lost-wax method signals craft lineage and limited production."
+      }
+    ]
+  },
+  "seriesCollections": [
+    {
+      "handle": "elena-voss--summer-bronze",
+      "title": "Summer Bronze",
+      "productSlugs": ["01-summer-bronze"]
+    }
+  ],
+  "products": [
+    {
+      "productSlug": "01-summer-bronze",
+      "title": "Summer Bronze No. 1",
+      "bodyHtml": "<p>Cast bronze sculpture, 42 × 15 × 12 cm, lost-wax cast; edition of 7 as provided in the listing. Priced for direct purchase.</p>",
+      "vendor": "Guzmmelier",
+      "productType": "Original Artwork",
+      "tags": ["bronze", "sculpture", "Elena Voss", "editioned", "priced"],
+      "images": [
+        { "filename": "01-summer-bronze/01_hero.jpg", "altText": "Summer Bronze No. 1 — front view", "order": 0 },
+        { "filename": "01-summer-bronze/02_detail.jpg", "altText": "Summer Bronze No. 1 — detail", "order": 1 }
+      ],
+      "purchaseMode": "priced",
+      "price": "3500.00",
+      "metafields": [
+        { "namespace": "adi_s", "key": "product_slug", "type": "single_line_text_field", "value": "01-summer-bronze" },
+        { "namespace": "adi_s", "key": "artist_name", "type": "single_line_text_field", "value": "Elena Voss" },
+        { "namespace": "adi_s", "key": "purchase_mode", "type": "single_line_text_field", "value": "priced" },
+        { "namespace": "adi_s", "key": "medium", "type": "single_line_text_field", "value": "Cast bronze, lost-wax method" },
+        { "namespace": "adi_s", "key": "dimensions", "type": "single_line_text_field", "value": "42 × 15 × 12 cm" },
+        { "namespace": "adi_s", "key": "edition_info", "type": "single_line_text_field", "value": "Edition of 7" },
+        { "namespace": "adi_s", "key": "collector_angle", "type": "multi_line_text_field", "value": "Appeals to collectors seeking contemporary sculpture with material integrity. The lost-wax method signals craft lineage and limited production." }
+      ],
+      "collectionHandles": ["elena-voss", "elena-voss--summer-bronze"],
+      "seo": {
+        "metaTitle": "Summer Bronze No. 1 — Elena Voss | Contemporary Bronze Sculpture",
+        "metaDescription": "Cast bronze work from Elena Voss; edition of 7, Berlin studio. Materials and dimensions per founder listing.",
+        "tags": ["bronze", "sculpture", "Elena Voss", "editioned", "priced"]
+      }
+    },
+    {
+      "productSlug": "02-untitled-figure",
+      "title": "Untitled Figure (Contact for Price)",
+      "bodyHtml": "<p>A singular cast bronze figure; unique, no edition. Inquire with the gallery to discuss acquisition.</p>",
+      "vendor": "Guzmmelier",
+      "productType": "Original Artwork",
+      "tags": ["bronze", "sculpture", "Elena Voss", "unique", "contact-for-price"],
+      "images": [
+        { "filename": "02-untitled-figure/01_hero.jpg", "altText": "Untitled Figure — front view", "order": 0 }
+      ],
+      "purchaseMode": "contact_for_price",
+      "price": null,
+      "metafields": [
+        { "namespace": "adi_s", "key": "product_slug", "type": "single_line_text_field", "value": "02-untitled-figure" },
+        { "namespace": "adi_s", "key": "artist_name", "type": "single_line_text_field", "value": "Elena Voss" },
+        { "namespace": "adi_s", "key": "purchase_mode", "type": "single_line_text_field", "value": "contact_for_price" },
+        { "namespace": "adi_s", "key": "medium", "type": "single_line_text_field", "value": "Cast bronze" },
+        { "namespace": "adi_s", "key": "collector_angle", "type": "multi_line_text_field", "value": "Appeals to collectors seeking contemporary sculpture with material integrity. The lost-wax method signals craft lineage and limited production." }
+      ],
+      "collectionHandles": ["elena-voss"],
+      "seo": {
+        "metaTitle": "Untitled Figure — Elena Voss | Unique Bronze Sculpture",
+        "metaDescription": "Unique cast bronze work by Elena Voss. Contact gallery to discuss acquisition.",
+        "tags": ["bronze", "sculpture", "Elena Voss", "unique", "contact-for-price"]
+      }
+    }
+  ]
+}

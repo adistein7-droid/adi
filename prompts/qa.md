@@ -56,6 +56,20 @@ For each product:
 - Is `ctaCopy` exactly `"Inquire About This Piece"` for `contact_for_price` products?
 - Mismatch → severity `"block"`
 
+### 5. Shopify Field Completeness (category: `completeness`)
+
+Treat `generatedCopy` as the source that will map into Shopify Admin fields (FR22):
+
+**Artist-level**
+- `artistStory` and `artistShortBio` must be non-empty strings.
+- `artistSeo`: `metaTitle` (≤70 chars), `metaDescription` (≤160 chars), and `tags` (at least one tag) must be present and substantive — not placeholders like `"TBD"` or `"TODO"`.
+
+**Per product** (`generatedCopy.products[]`)
+- `title`, `description`, and `ctaCopy` must be non-empty.
+- `seo.metaTitle`, `seo.metaDescription` must be populated within length limits; `seo.tags` must contain at least one meaningful tag.
+
+Missing or placeholder-level fields → `severity: "warning"` if minor; `severity: "block"` if a required commerce field is empty or unusable (e.g. empty `title`, empty product `description`, or missing SEO where `requiredCapabilities` demands SEO coverage).
+
 ---
 
 ## Status Rules

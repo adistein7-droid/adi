@@ -31,12 +31,26 @@ export async function loadPrompt(
 
 /** Exposed for testing without filesystem access. */
 export function interpolate(template: string, variables: Record<string, unknown>): string {
-  return template.replace(/\{\{(\w+)\}\}/g, (match, key: string) => {
-    if (!(key in variables)) return match;
-    const value = variables[key];
+  return template.replace(/\{\{(\w+(?:\.\w+)*)\}\}/g, (match, keyPath: string) => {
+    // Resolve dotted paths (e.g. {{shopifyConfig.defaultVendor}})
+    const keys = keyPath.split('.');
+    let value: unknown = variables;
+    for (const k of keys) {
+      if (value == null || typeof value !== 'object') return match;
+      const obj = value as Record<string, unknown>;
+      if (!(k in obj)) return match; // key absent — leave placeholder intact
+      value = obj[k];
+    }
     if (value == null) return '';
-    if (Array.isArray(value)) return value.map(String).join('\n');
-    return String(value);
+    if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+      return String(value);
+    }
+    // Arrays of scalars keep the original newline-join behaviour;
+    // arrays of objects and plain objects are pretty-printed JSON.
+    if (Array.isArray(value) && value.every((v) => typeof v !== 'object' || v === null)) {
+      return value.map(String).join('\n');
+    }
+    return JSON.stringify(value, null, 2);
   });
 }
 

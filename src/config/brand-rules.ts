@@ -1,16 +1,10 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parse as parseYaml } from 'yaml';
-import { z } from 'zod/v4';
+import { BrandRulesSchema, type BrandRules } from '../schemas/brand-rules.js';
 import { ConfigError } from '../errors/map-to-exit-code.js';
 
-export const BrandRulesSchema = z.object({
-  voicePrinciples: z.array(z.string()).min(1),
-  bannedPhrases: z.array(z.string()),
-  requiredCapabilities: z.array(z.string()),
-});
-
-export type BrandRules = z.infer<typeof BrandRulesSchema>;
+export { BrandRulesSchema, type BrandRules };
 
 /**
  * Load and validate `config/brand-rules.yaml`.

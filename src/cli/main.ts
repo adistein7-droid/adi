@@ -1,4 +1,19 @@
 #!/usr/bin/env node
+
+/**
+ * Load .env before anything else so credentials are available
+ * to all commands. Defaults to .env in the current working directory.
+ * Override with: adi_s --env-file /path/to/.env <command>
+ * [Story 1.5, FR47, AR3]
+ */
+import { loadEnvFile } from '../config/load-env-file.js';
+
+// Parse --env-file early, before Commander takes over, so the env is
+// populated before any command's action handler runs.
+const envFileIdx = process.argv.indexOf('--env-file');
+const envFilePath = envFileIdx !== -1 ? process.argv[envFileIdx + 1] : undefined;
+loadEnvFile(envFilePath);
+
 import { Command } from 'commander';
 import { registerRunCommand } from './commands/run.js';
 import { registerValidateCommand } from './commands/validate.js';
@@ -12,7 +27,12 @@ const program = new Command();
 program
   .name('adi_s')
   .description('AI-powered artist onboarding and Shopify product listing generator for the Guzmmelier gallery')
-  .version(version);
+  .version(version)
+  .option(
+    '--env-file <path>',
+    'Path to .env file (default: .env in current directory)',
+    '.env',
+  );
 
 registerRunCommand(program);
 registerValidateCommand(program);

@@ -1,0 +1,104 @@
+{
+  "contentPackage": {
+    "factSources": {
+      "verifiedFacts": {
+        "artistName": "Elena Voss",
+        "publicSocialLinks": [
+          { "platform": "instagram", "url": "https://instagram.com/elenavoss" }
+        ],
+        "quotedFromArtist": [],
+        "founderProvidedNotes": "Elena works in cast bronze using the lost-wax method. Berlin studio."
+      },
+      "inferredAnalysis": {
+        "visualStyle": ["sculptural", "minimalist", "tactile", "bronze-cast"],
+        "collectorAppeal": "Appeals to collectors seeking contemporary sculpture with material integrity. The lost-wax method signals craft lineage and limited production.",
+        "pageMoodRecommendation": {
+          "palette": ["#2C2C2C", "#8B7355", "#F5F0E8", "#C4A882"],
+          "moodKeywords": ["warm", "considered", "material", "intimate"],
+          "rationale": "Bronze tones with off-white ground evokes the foundry and the gallery simultaneously."
+        },
+        "designLanguageImagery": [
+          {
+            "url": "https://elenavoss.com/studio.jpg",
+            "sourceDescription": "Artist in studio with bronze casting tools",
+            "citation": "elenavoss.com/about",
+            "rationale": "Establishes the material practice and studio context",
+            "type": "studio",
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    "generatedCopy": {
+      "artistStory": "Elena Voss works in cast bronze from her Berlin studio, using the lost-wax method noted in the founder materials. Her practice emphasizes material weight and surface variation rather than spectacle.",
+      "artistShortBio": "Berlin-based sculptor working in cast bronze; grounded in founder-provided studio notes.",
+      "products": [
+        {
+          "productSlug": "01-summer-bronze",
+          "title": "Summer Bronze No. 1",
+          "description": "Cast bronze sculpture, 42 × 15 × 12 cm, lost-wax cast; edition of 7 as provided in the listing. Priced for direct purchase.",
+          "ctaCopy": "Add to Cart",
+          "seo": {
+            "metaTitle": "Summer Bronze No. 1 — Elena Voss | Contemporary Bronze Sculpture",
+            "metaDescription": "Cast bronze work from Elena Voss; edition of 7, Berlin studio. Materials and dimensions per founder listing.",
+            "tags": ["bronze", "sculpture", "Elena Voss", "editioned", "priced"]
+          },
+          "purchaseMode": "priced"
+        },
+        {
+          "productSlug": "02-untitled-figure",
+          "title": "Untitled Figure (Contact for Price)",
+          "description": "A singular cast bronze figure; unique, no edition. Inquire with the gallery to discuss acquisition.",
+          "ctaCopy": "Inquire About This Piece",
+          "seo": {
+            "metaTitle": "Untitled Figure — Elena Voss | Unique Bronze Sculpture",
+            "metaDescription": "Unique cast bronze work by Elena Voss. Contact gallery to discuss acquisition.",
+            "tags": ["bronze", "sculpture", "Elena Voss", "unique", "contact-for-price"]
+          },
+          "purchaseMode": "contact_for_price"
+        }
+      ],
+      "artistSeo": {
+        "metaTitle": "Elena Voss | Contemporary Bronze Sculpture | Guzmmelier Gallery",
+        "metaDescription": "Explore Elena Voss: cast bronze sculpture from Berlin, edition-aware listings and material-forward descriptions.",
+        "tags": ["Elena Voss", "bronze", "contemporary sculpture", "Berlin", "Guzmmelier"]
+      }
+    }
+  },
+  "qaReport": { "status": "pass" },
+  "artistSlug": "elena-voss",
+  "founderProducts": [
+    {
+      "productSlug": "01-summer-bronze",
+      "name": "Summer Bronze No. 1",
+      "images": [
+        { "filename": "01-summer-bronze/01_hero.jpg", "altText": "Summer Bronze No. 1 — front view", "order": 0 },
+        { "filename": "01-summer-bronze/02_detail.jpg", "altText": "Summer Bronze No. 1 — detail", "order": 1 }
+      ],
+      "purchaseMode": "priced",
+      "price": 3500,
+      "dimensions": "42 × 15 × 12 cm",
+      "material": "Cast bronze, lost-wax method",
+      "editionInfo": "Edition of 7",
+      "group": "summer-bronze"
+    },
+    {
+      "productSlug": "02-untitled-figure",
+      "name": "Untitled Figure",
+      "images": [
+        { "filename": "02-untitled-figure/01_hero.jpg", "altText": "Untitled Figure — front view", "order": 0 }
+      ],
+      "purchaseMode": "contact_for_price",
+      "price": null,
+      "dimensions": null,
+      "material": "Cast bronze",
+      "editionInfo": null,
+      "group": null
+    }
+  ],
+  "shopifyConfig": {
+    "defaultVendor": "Guzmmelier",
+    "artistCollectionPrefix": "artist",
+    "metafieldNamespace": "adi_s"
+  }
+}

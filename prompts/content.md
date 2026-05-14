@@ -49,9 +49,16 @@ Write 2–4 paragraphs in the gallery's premium voice. Rules:
 
 For each product in `founderInput.products`, generate a `ProductCopy` entry:
 
-- **`title`**: Premium, non-generic, SEO-aware. Never just repeat the product name. Evoke the work.
+**CRITICAL — product-level facts are binding:**
+- **`material`**: Use ONLY the `material` field from the product's founder input entry. Do NOT infer or borrow material from the artist's general practice (e.g. if the artist mainly works in bronze, but this product's `material` is "plastic", write about plastic — not bronze). If `material` is empty or absent, describe the work without specifying medium.
+- **`editionInfo`**: Use ONLY the `editionInfo` field from the product's founder input entry. If it is empty or absent, do NOT invent an edition count — omit any scarcity/edition claim entirely.
+- **`dimensions`**: Use ONLY the `dimensions` field from the product's founder input entry. If absent, omit dimensions entirely.
+
+These fields override any inferences from the research report's `inferredAnalysis`. Artist-level material associations are background context only — they must never be applied to a specific product unless confirmed by that product's `material` field.
+
+- **`title`**: Premium, non-generic, SEO-aware. Never just repeat the product name. Evoke the work. Never assert a material in the title unless the product's `material` field confirms it.
 - **`description`**:
-  - `priced` products: emphasise accessibility, edition clarity, and the collector opportunity. Reference actual dimensions/material if provided in founder input — do not invent them.
+  - `priced` products: emphasise accessibility, edition clarity, and the collector opportunity. Reference actual dimensions/material only from the product's founder input fields — do not invent or borrow them.
   - `contact_for_price` products: emphasise exclusivity, the collector relationship, and the inquiry experience. Never invent a price or edition count not in the founder input.
 - **`ctaCopy`**:
   - `priced`: exact phrasing "Add to Cart" (brand standard)
