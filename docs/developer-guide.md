@@ -76,14 +76,20 @@ npm run dev -- validate ./inputs/elena-voss
 
 ## Input Directory Structure
 
+Each artist gets a single folder. Products live as direct subfolders alongside
+`artist.yaml`. Number-prefixing the product folders controls display order.
+
 ```
 inputs/
   <artist-slug>/
-    artist.yaml                  # Artist metadata and product list
-    products/
-      <product-slug>/            # One folder per product
-        01_hero.jpg              # Images sorted alphabetically → upload order
-        02_detail.jpg
+    artist.yaml                  # Artist info only (name, social links, founder notes)
+    01-summer-bronze/            # Product folder — number prefix = display order
+      product.yaml               # Product metadata
+      01_hero.jpg                # Images sorted alphabetically → upload order
+      02_detail.jpg
+    02-untitled-figure/
+      product.yaml
+      01_hero.jpg
     collection_image.jpg         # Optional — Shopify collection admin image
 ```
 
@@ -99,18 +105,22 @@ socialLinks:
 founderNotes: |
   Elena works in cast bronze using the lost-wax method.
   Her studio is in Berlin. She has shown at several Berlin galleries.
-products:
-  - productSlug: summer-bronze-1
-    name: "Summer Bronze No. 1"
-    purchaseMode: priced          # or: contact_for_price
-    price: 3500                   # required when purchaseMode=priced
-    dimensions: "42 × 15 × 12 cm"
-    material: "Cast bronze, lost-wax method"
-    editionInfo: "Edition of 7"
-  - productSlug: untitled-figure-2
-    name: "Untitled Figure No. 2"
-    purchaseMode: contact_for_price
 ```
+
+### `product.yaml` Format
+
+```yaml
+name: "Summer Bronze No. 1"
+purchaseMode: priced          # or: contact_for_price
+price: 3500                   # required when purchaseMode=priced
+dimensions: "42 × 15 × 12 cm"
+material: "Cast bronze, lost-wax method"
+editionInfo: "Edition of 7"
+```
+
+**Ordering products:** Rename folders with a numeric prefix (`01-`, `02-`) to
+control the sequence. The tool sorts product folders alphabetically, so prefixes
+give you deterministic ordering without editing any YAML file.
 
 ## Commands
 

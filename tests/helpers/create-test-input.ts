@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { stringify as toYaml } from 'yaml';
 
 export interface TestProduct {
-  productSlug: string;
+  folderName: string;
   name: string;
   purchaseMode: 'priced' | 'contact_for_price';
   price?: number;
@@ -25,7 +25,16 @@ export interface TestArtistInput {
 
 /**
  * Creates a temporary artist input directory for testing.
- * Returns the path to the created directory.
+ *
+ * New structure (flat product folders, each with product.yaml):
+ * ```
+ * <artistSlug>/
+ *   artist.yaml
+ *   01-test-product/
+ *     product.yaml
+ *     01_hero.jpg
+ *   collection_image.jpg  (if includeCollectionImage)
+ * ```
  */
 export async function createTestInputDir(opts: TestArtistInput = {}): Promise<string> {
   const baseDir = await mkdtemp(join(tmpdir(), 'adi_s-test-'));
@@ -35,7 +44,7 @@ export async function createTestInputDir(opts: TestArtistInput = {}): Promise<st
 
   const products = opts.products ?? [
     {
-      productSlug: 'test-product-1',
+      folderName: '01-test-product',
       name: 'Test Product 1',
       purchaseMode: 'priced' as const,
       price: 1000,
@@ -43,21 +52,27 @@ export async function createTestInputDir(opts: TestArtistInput = {}): Promise<st
     },
   ];
 
-  const yamlContent = {
+  const artistYaml = {
     artistName: opts.artistName ?? 'Test Artist',
     socialLinks: opts.socialLinks ?? [],
     founderNotes: opts.founderNotes ?? null,
-    products: products.map(({ imageFiles: _ignored, ...p }) => p),
   };
 
-  await writeFile(join(inputDir, 'artist.yaml'), toYaml(yamlContent));
-
-  const productsDir = join(inputDir, 'products');
-  await mkdir(productsDir, { recursive: true });
+  await writeFile(join(inputDir, 'artist.yaml'), toYaml(artistYaml));
 
   for (const product of products) {
-    const productDir = join(productsDir, product.productSlug);
+    const productDir = join(inputDir, product.folderName);
     await mkdir(productDir, { recursive: true });
+
+    const productYaml = {
+      name: product.name,
+      purchaseMode: product.purchaseMode,
+      ...(product.price !== undefined && { price: product.price }),
+      ...(product.dimensions !== undefined && { dimensions: product.dimensions }),
+      ...(product.material !== undefined && { material: product.material }),
+      ...(product.editionInfo !== undefined && { editionInfo: product.editionInfo }),
+    };
+    await writeFile(join(productDir, 'product.yaml'), toYaml(productYaml));
 
     const images = product.imageFiles ?? ['01_hero.jpg'];
     for (const imgFile of images) {

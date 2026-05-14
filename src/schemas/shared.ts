@@ -24,7 +24,7 @@ export const PageMood = z.object({
 
 /**
  * A product image. `filename` is a path relative to the artist input directory root
- * (e.g. `products/summer-bronze-1/01_hero.jpg`). Used across input, content, and
+ * (e.g. `01-summer-bronze/01_hero.jpg`). Used across input, content, and
  * Shopify payload schemas.
  */
 export const Image = z.object({

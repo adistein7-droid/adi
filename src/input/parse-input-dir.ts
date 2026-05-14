@@ -1,15 +1,25 @@
-import { readFile, readdir, access } from 'node:fs/promises';
+import { readFile, readdir, access, stat } from 'node:fs/promises';
 import { constants as fsConstants } from 'node:fs';
 import { join, basename, extname } from 'node:path';
 import { parse as parseYaml } from 'yaml';
-import { ArtistYamlSchema, InputDirectorySchema, type InputDirectory } from '../schemas/input.js';
+import {
+  ArtistYamlSchema,
+  ProductYamlSchema,
+  InputDirectorySchema,
+  type InputDirectory,
+} from '../schemas/input.js';
 import type { ValidationIssue } from '../errors/map-to-exit-code.js';
 
 /** Supported image extensions for product images. [Decision 2 #9, FR5] */
 const SUPPORTED_IMAGE_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
 
-/** Optional collection image filenames to look for. */
-const COLLECTION_IMAGE_NAMES = ['collection_image.jpg', 'collection_image.png', 'collection_image.webp'];
+/** Files in the artist folder that are NOT product folders. */
+const RESERVED_FILENAMES = new Set([
+  'artist.yaml',
+  'collection_image.jpg',
+  'collection_image.png',
+  'collection_image.webp',
+]);
 
 export type ParseInputResult =
   | { ok: true; data: InputDirectory }
@@ -21,12 +31,15 @@ export type ParseInputResult =
  * Expected structure:
  * ```
  * <artist-slug>/
- *   artist.yaml                  # artist metadata + product list
- *   products/
- *     <product-slug>/            # one folder per product
- *       01_hero.jpg              # images sorted alphabetically → order
- *       02_detail.jpg
- *   collection_image.jpg         # optional
+ *   artist.yaml                    # artist name, social links, founder notes
+ *   01-summer-bronze/              # number-prefixed folder → sort order
+ *     product.yaml                 # name, purchaseMode, price, dimensions, etc.
+ *     01_hero.jpg                  # images sorted alphabetically → upload order
+ *     02_detail.jpg
+ *   02-untitled-figure/
+ *     product.yaml
+ *     01_hero.jpg
+ *   collection_image.jpg           # optional
  * ```
  *
  * Returns a discriminated-union result — never throws for validation errors.
@@ -41,7 +54,9 @@ export async function parseInputDir(inputDirPath: string): Promise<ParseInputRes
   } catch {
     return {
       ok: false,
-      errors: [{ path: inputDirPath, message: 'Input directory does not exist or is not readable' }],
+      errors: [
+        { path: inputDirPath, message: 'Input directory does not exist or is not readable' },
+      ],
     };
   }
 
@@ -75,48 +90,112 @@ export async function parseInputDir(inputDirPath: string): Promise<ParseInputRes
 
   const artistYaml = yamlResult.data;
 
-  // ── 3. Check products/ directory exists ───────────────────────────────────
-  const productsDirPath = join(inputDirPath, 'products');
+  // ── 3. Scan for product subfolders ────────────────────────────────────────
+  let allEntries: string[];
   try {
-    await access(productsDirPath, fsConstants.R_OK);
-  } catch {
-    errors.push({ path: 'products/', message: 'products/ directory is missing or not readable' });
-    return { ok: false, errors };
+    allEntries = await readdir(inputDirPath);
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    return {
+      ok: false,
+      errors: [{ path: inputDirPath, message: `Cannot list directory: ${msg}` }],
+    };
   }
 
-  // ── 4. For each product in YAML, validate its image folder ────────────────
+  // Filter to subdirectories only, skipping reserved files and hidden entries
+  const productFolderNames: string[] = [];
+  for (const entry of allEntries) {
+    if (RESERVED_FILENAMES.has(entry)) continue;
+    if (entry.startsWith('.')) continue;
+
+    const entryPath = join(inputDirPath, entry);
+    try {
+      const info = await stat(entryPath);
+      if (info.isDirectory()) {
+        productFolderNames.push(entry);
+      }
+    } catch {
+      // skip unreadable entries
+    }
+  }
+
+  // Sort alphabetically — number-prefixed folders (01-..., 02-...) sort naturally
+  productFolderNames.sort();
+
+  if (productFolderNames.length === 0) {
+    return {
+      ok: false,
+      errors: [
+        {
+          path: inputDirPath,
+          message:
+            'No product folders found. Create one subfolder per product (e.g. 01-summer-bronze/).',
+        },
+      ],
+    };
+  }
+
+  // ── 4. For each product folder, read product.yaml + discover images ───────
   const productInputs = [];
 
-  for (const yamlProduct of artistYaml.products) {
-    const productDir = join(productsDirPath, yamlProduct.productSlug);
+  for (const folderName of productFolderNames) {
+    const productDir = join(inputDirPath, folderName);
+    const productSlug = folderName;
 
-    let dirEntries: string[];
+    // Read product.yaml
+    const productYamlPath = join(productDir, 'product.yaml');
+    let rawProductYaml: unknown;
+
     try {
-      await access(productDir, fsConstants.R_OK);
-      dirEntries = await readdir(productDir);
+      const content = await readFile(productYamlPath, 'utf8');
+      rawProductYaml = parseYaml(content);
     } catch {
       errors.push({
-        path: `products/${yamlProduct.productSlug}/`,
-        message: `Product folder missing: products/${yamlProduct.productSlug}/`,
+        path: `${folderName}/product.yaml`,
+        message: `Missing product.yaml in folder '${folderName}'`,
       });
       continue;
     }
 
-    // Filter to readable image files with supported extensions, sorted alphabetically
+    const productResult = ProductYamlSchema.safeParse(rawProductYaml);
+    if (!productResult.success) {
+      for (const issue of productResult.error.issues) {
+        errors.push({
+          path: `${folderName}/product.yaml → ${issue.path.join('.')}`,
+          message: issue.message,
+        });
+      }
+      continue;
+    }
+
+    const productYaml = productResult.data;
+
+    // Discover images in the product folder (sorted alphabetically)
+    let dirEntries: string[];
+    try {
+      dirEntries = await readdir(productDir);
+    } catch {
+      errors.push({
+        path: `${folderName}/`,
+        message: `Cannot read product folder '${folderName}'`,
+      });
+      continue;
+    }
+
     const imageFiles = dirEntries
       .filter((f) => SUPPORTED_IMAGE_EXTS.has(extname(f).toLowerCase()))
       .sort();
 
     if (imageFiles.length === 0) {
       errors.push({
-        path: `products/${yamlProduct.productSlug}/`,
-        message: `Product '${yamlProduct.productSlug}' has no readable images (.jpg, .jpeg, .png, .webp)`,
+        path: `${folderName}/`,
+        message: `Product '${folderName}' has no images (.jpg, .jpeg, .png, .webp)`,
       });
       continue;
     }
 
-    // Verify each image is actually readable [FR5]
-    const readableImages = [];
+    // Verify each image is readable [FR5]
+    const readableImages: string[] = [];
     for (const imageFile of imageFiles) {
       const imagePath = join(productDir, imageFile);
       try {
@@ -124,31 +203,29 @@ export async function parseInputDir(inputDirPath: string): Promise<ParseInputRes
         readableImages.push(imageFile);
       } catch {
         errors.push({
-          path: `products/${yamlProduct.productSlug}/${imageFile}`,
+          path: `${folderName}/${imageFile}`,
           message: `Image file is not readable: ${imageFile}`,
         });
       }
     }
 
-    if (readableImages.length === 0) {
-      continue;
-    }
+    if (readableImages.length === 0) continue;
 
     const images = readableImages.map((filename, idx) => ({
-      filename: `products/${yamlProduct.productSlug}/${filename}`,
+      filename: `${folderName}/${filename}`,
       altText: null,
       order: idx,
     }));
 
     productInputs.push({
-      productSlug: yamlProduct.productSlug,
-      name: yamlProduct.name,
+      productSlug,
+      name: productYaml.name,
       images,
-      purchaseMode: yamlProduct.purchaseMode,
-      price: yamlProduct.price ?? null,
-      dimensions: yamlProduct.dimensions ?? null,
-      material: yamlProduct.material ?? null,
-      editionInfo: yamlProduct.editionInfo ?? null,
+      purchaseMode: productYaml.purchaseMode,
+      price: productYaml.price ?? null,
+      dimensions: productYaml.dimensions ?? null,
+      material: productYaml.material ?? null,
+      editionInfo: productYaml.editionInfo ?? null,
     });
   }
 
@@ -158,18 +235,18 @@ export async function parseInputDir(inputDirPath: string): Promise<ParseInputRes
 
   // ── 5. Check for optional collection image ────────────────────────────────
   let collectionImagePath: string | null = null;
-  for (const name of COLLECTION_IMAGE_NAMES) {
+  for (const name of ['collection_image.jpg', 'collection_image.png', 'collection_image.webp']) {
     const candidate = join(inputDirPath, name);
     try {
       await access(candidate, fsConstants.R_OK);
       collectionImagePath = candidate;
       break;
     } catch {
-      // not found — try next
+      // not present — try next
     }
   }
 
-  // ── 6. Assemble and validate the final InputDirectory ─────────────────────
+  // ── 6. Assemble and validate final InputDirectory ─────────────────────────
   const assembled = {
     artistSlug,
     artistName: artistYaml.artistName,

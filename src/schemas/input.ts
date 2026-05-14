@@ -3,12 +3,21 @@ import { nullableOptional } from './_helpers.js';
 import { SocialLink, ProductInput, PurchaseMode } from './shared.js';
 
 /**
- * Schema for the raw content of `artist.yaml` (the YAML file Mark maintains
- * per artist in the input directory). Products here have no images — those are
- * discovered from the `products/<slug>/` folder on disk.
+ * Schema for `artist.yaml` — contains only artist-level information.
+ * Products are NOT listed here; each product lives in its own subfolder
+ * with its own `product.yaml`.
  */
-export const ArtistYamlProductSchema = z.object({
-  productSlug: z.string(),
+export const ArtistYamlSchema = z.object({
+  artistName: z.string(),
+  socialLinks: z.array(SocialLink).default([]),
+  founderNotes: nullableOptional(z.string()),
+});
+
+/**
+ * Schema for `<product-folder>/product.yaml`.
+ * The productSlug is derived from the folder name, not stored in the YAML.
+ */
+export const ProductYamlSchema = z.object({
   name: z.string(),
   purchaseMode: PurchaseMode,
   price: nullableOptional(z.number().positive()),
@@ -17,18 +26,11 @@ export const ArtistYamlProductSchema = z.object({
   editionInfo: nullableOptional(z.string()),
 });
 
-export const ArtistYamlSchema = z.object({
-  artistName: z.string(),
-  socialLinks: z.array(SocialLink).default([]),
-  founderNotes: nullableOptional(z.string()),
-  products: z.array(ArtistYamlProductSchema).min(1),
-});
-
 /**
  * The fully-assembled, validated representation of an artist input directory.
  * Produced by `parseInputDir()` after scanning the filesystem.
  * Used as the source of truth for all downstream agent calls.
- * [FR1–FR3, Decision 1.2 'InputDirectorySchema uses ProductInput from shared.ts']
+ * [FR1–FR3, Decision 1.2]
  */
 export const InputDirectorySchema = z.object({
   /** Derived from the input directory folder name. Used as Shopify collection handle. */
@@ -36,7 +38,7 @@ export const InputDirectorySchema = z.object({
   artistName: z.string(),
   socialLinks: z.array(SocialLink),
   founderNotes: nullableOptional(z.string()),
-  /** Products with images populated from filesystem scan. */
+  /** Products discovered from subfolders, sorted by folder name (number-prefix ordering). */
   products: z.array(ProductInput).min(1),
   /** Absolute path to `collection_image.{jpg,png,webp}` if present. */
   collectionImagePath: nullableOptional(z.string()),
@@ -44,3 +46,4 @@ export const InputDirectorySchema = z.object({
 
 export type InputDirectory = z.infer<typeof InputDirectorySchema>;
 export type ArtistYaml = z.infer<typeof ArtistYamlSchema>;
+export type ProductYaml = z.infer<typeof ProductYamlSchema>;

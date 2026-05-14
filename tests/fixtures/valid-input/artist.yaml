@@ -5,14 +5,3 @@ socialLinks:
   - platform: website
     url: "https://elenavoss.com"
 founderNotes: "Elena works in cast bronze using the lost-wax method. Berlin studio."
-products:
-  - productSlug: summer-bronze-1
-    name: "Summer Bronze No. 1"
-    purchaseMode: priced
-    price: 3500
-    dimensions: "42 × 15 × 12 cm"
-    material: "Cast bronze, lost-wax method"
-    editionInfo: "Edition of 7"
-  - productSlug: untitled-figure-2
-    name: "Untitled Figure No. 2"
-    purchaseMode: contact_for_price
