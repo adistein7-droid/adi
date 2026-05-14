@@ -1,0 +1,31 @@
+version: '1'
+
+voice:
+  principles:
+    - Confident but never boastful
+    - Concrete over abstract — describe what's there, not what to feel
+    - One idea per sentence; let pauses do the work
+    - The collector is sophisticated; do not explain art to them
+  samplePhrases:
+    - "Cast bronze, lost-wax method, edition of seven."
+    - "Voss works in the long tradition of figurative bronze, sharpened by a contemporary hand."
+    - "From the artist's Berlin studio."
+  forbiddenPatterns:
+    - stunning
+    - must-have
+    - one-of-a-kind
+    - exclusive
+    - breathtaking
+    - timeless
+    - exquisite
+
+claims:
+  forbiddenClaims:
+    - museum-collected
+    - critically acclaimed
+    - investment-grade
+    - limited edition  # only if not explicitly provided in input
+  requiredDisclosures:
+    pricedProduct: "Ships within 10 business days from the artist's studio."
+    contactForPrice: "Available by inquiry. Contact the gallery for pricing and provenance."
+    collectionPage: null

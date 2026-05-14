@@ -1,0 +1,7 @@
+artistName: "Test Artist"
+socialLinks: []
+products:
+  - productSlug: product-with-no-folder
+    name: "Product With No Folder"
+    purchaseMode: priced
+    price: 1000

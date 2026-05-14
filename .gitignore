@@ -1,0 +1,19 @@
+# Environment variables (never commit)
+.env
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+*.tsbuildinfo
+
+# Runtime data (gitignored per AR13, NFR4)
+inputs/
+outputs/
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/settings.json

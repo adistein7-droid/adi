@@ -1,0 +1,7 @@
+artistName: "Test Artist"
+socialLinks: []
+products:
+  - productSlug: product-no-images
+    name: "Product No Images"
+    purchaseMode: priced
+    price: 1000
