@@ -2,6 +2,8 @@
 
 AI-powered artist onboarding and Shopify product listing generator for the Guzmmelier gallery.
 
+> 👉 **Setting up on a new computer?** Start with **[GETTING_STARTED.md](GETTING_STARTED.md)** — a step-by-step guide for non-technical users.
+
 ## What it does
 
 Given a structured input directory (artist metadata + product images), `adi_s`:
@@ -48,5 +50,6 @@ npm run dev -- --help   # run CLI via tsx (no build step)
 
 ## Documentation
 
+- **[GETTING_STARTED.md](GETTING_STARTED.md)** — non-technical step-by-step setup and first run
 - [Developer Guide](docs/developer-guide.md) — setup, credentials, input format, commands
 - [Architecture](/_bmad-output/planning-artifacts/architecture.md) — full decision document
