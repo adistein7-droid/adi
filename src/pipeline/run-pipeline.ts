@@ -185,7 +185,7 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RunPipeline
     });
   }
 
-  const qaInput = assembleQAInput(contentPackage, brandRules);
+  const qaInput = assembleQAInput(contentPackage, brandRules, inputDir_.products);
   const qaReport = await runAgent(qaAgent, qaInput, ctx);
 
   const qaBlocks = qaReport.findings.filter((f) => f.severity === 'block');

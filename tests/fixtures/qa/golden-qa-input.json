@@ -53,6 +53,18 @@
       }
     }
   },
+  "founderProducts": [
+    {
+      "productSlug": "01-summer-bronze",
+      "name": "Summer Bronze No. 1",
+      "images": [{ "filename": "01-summer-bronze/01_hero.jpg", "order": 0 }],
+      "purchaseMode": "priced",
+      "price": 3500,
+      "dimensions": "42 × 15 × 12 cm",
+      "material": "Cast bronze, lost-wax method",
+      "editionInfo": "Edition of 7"
+    }
+  ],
   "brandRules": {
     "voicePrinciples": [
       "Write for the discerning collector, not the casual browser."

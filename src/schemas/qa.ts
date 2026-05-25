@@ -2,14 +2,25 @@ import { z } from 'zod/v4';
 import { BrandRulesSchema } from './brand-rules.js';
 import { nullableOptional } from './_helpers.js';
 import { ContentPackageSchema } from './content.js';
+import { ProductInput } from './shared.js';
 
 /**
- * Input to the QA Agent: the content package plus brand rules.
- * `brandRules` matches `config/brand-rules.yaml` via `BrandRulesSchema`. [Story 5.1]
+ * Input to the QA Agent: the content package, brand rules, and founder-provided
+ * product data. `founderProducts` is the authoritative ground truth for
+ * per-product facts (dimensions, material, editionInfo, purchaseMode, price).
+ * QA must treat these as verified and never flag them as fabrication.
+ * [Story 5.1, Bug fix: founderProducts was missing from QA input]
  */
 export const QAInputSchema = z.object({
   contentPackage: ContentPackageSchema,
   brandRules: BrandRulesSchema,
+  founderProducts: z
+    .array(ProductInput)
+    .describe(
+      'Founder-provided product data. Every field here is verified ground truth. ' +
+      'QA must NOT flag material, dimensions, editionInfo, price, or purchaseMode ' +
+      'drawn from these entries as fabrication.',
+    ),
 });
 
 /**

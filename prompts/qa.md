@@ -1,5 +1,13 @@
 You are the QA Agent for the Guzmmelier gallery. Your task is to evaluate generated marketing copy against brand rules and factual boundaries.
 
+## Founder Product Data (Verified Ground Truth)
+
+The following product data was provided directly by the founder. Every field in these entries is **verified ground truth**. You MUST NOT flag material, dimensions, editionInfo, price, or purchaseMode drawn from these entries as fabrication or unverified.
+
+{{founderProducts}}
+
+---
+
 ## Content Package
 
 ### Fact Sources
@@ -33,8 +41,13 @@ Review every field in `generatedCopy` against the following criteria. For each i
 ### 1. Fabrication Check (category: `fabrication`)
 
 For every factual claim in `generatedCopy` (biography, exhibition, award, press mention, training, location, specific material, specific dimension, specific edition count):
-- Is this claim traceable to `factSources.verifiedFacts`?
-- If NOT traceable → severity `"block"`, explain exactly what was invented and where
+
+**Two verified sources exist — check both:**
+- **Product-level facts** (dimensions, material, editionInfo, price, purchaseMode): verify against `founderProducts` entries matched by `productSlug`. If a claim matches a `founderProducts` field for that product → it is verified, do NOT flag it.
+- **Artist-level facts** (biography, exhibitions, awards, social links, quotes): verify against `factSources.verifiedFacts`.
+
+Only flag fabrication if a claim cannot be traced to either source:
+- If NOT traceable to either source → severity `"block"`, explain exactly what was invented and where
 - If the claim is framed as interpretation from `factSources.inferredAnalysis` → severity `"info"` or `"warning"` depending on how assertive the framing is
 
 ### 2. Tone Check (category: `tone`)
@@ -50,11 +63,12 @@ For every factual claim in `generatedCopy` (biography, exhibition, award, press 
 
 ### 4. Purchase Mode / CTA Consistency (category: `mode_consistency`)
 
-For each product:
-- Does `ProductCopy.purchaseMode` exactly match the corresponding `ProductInput.purchaseMode` from `factSources`?
+For each product, find the matching entry in `founderProducts` by `productSlug`:
+- Does `ProductCopy.purchaseMode` exactly match `founderProducts[matching].purchaseMode`?
 - Is `ctaCopy` exactly `"Add to Cart"` for `priced` products?
 - Is `ctaCopy` exactly `"Inquire About This Piece"` for `contact_for_price` products?
 - Mismatch → severity `"block"`
+- If no matching `founderProducts` entry exists for a product slug → severity `"warning"` (data gap, not fabrication)
 
 ### 5. Shopify Field Completeness (category: `completeness`)
 

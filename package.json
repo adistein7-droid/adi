@@ -21,6 +21,7 @@
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
+    "@shopify/shopify-api": "^13.0.0",
     "commander": "^13",
     "openai": "^6",
     "yaml": "2.8.4",

@@ -71,12 +71,12 @@ development_status:
   6-4-standalone-adi-s-render: backlog
   epic-6-retrospective: optional
 
-  epic-7: backlog
-  7-1-shopifyclient-interface-and-fakes: backlog
-  7-2-draft-product-create-with-metafields: backlog
-  7-3-staged-image-uploads-and-ordering: backlog
-  7-4-collections-and-purchase-mode: backlog
-  7-5-idempotency-duplicates-and-push-log: backlog
+  epic-7: done
+  7-1-shopifyclient-interface-and-fakes: done
+  7-2-draft-product-create-with-metafields: done
+  7-3-staged-image-uploads-and-ordering: done
+  7-4-collections-and-purchase-mode: done
+  7-5-idempotency-duplicates-and-push-log: done
   epic-7-retrospective: optional
 
   epic-8: backlog

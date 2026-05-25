@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import type { BrandRules } from '../../../src/schemas/brand-rules.js';
 import type { ContentPackage } from '../../../src/schemas/content.js';
 import { QAInputSchema } from '../../../src/schemas/qa.js';
+import type { ProductInputType } from '../../../src/schemas/shared.js';
 import { assembleQAInput } from '../../../src/pipeline/qa-input.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -23,9 +24,13 @@ describe('QAInputSchema + assembleQAInput [Story 5.1]', () => {
     const parsed = JSON.parse(raw) as {
       contentPackage: ContentPackage;
       brandRules: BrandRules;
+      founderProducts: ProductInputType[];
     };
-    const out = assembleQAInput(parsed.contentPackage, parsed.brandRules);
+    const out = assembleQAInput(parsed.contentPackage, parsed.brandRules, parsed.founderProducts);
     expect(out.contentPackage.generatedCopy.products).toHaveLength(1);
     expect(out.brandRules.voicePrinciples.length).toBeGreaterThan(0);
+    expect(out.founderProducts).toHaveLength(1);
+    expect(out.founderProducts[0].productSlug).toBe('01-summer-bronze');
+    expect(out.founderProducts[0].purchaseMode).toBe('priced');
   });
 });
