@@ -24,7 +24,7 @@
 #   - done: Retrospective has been completed
 
 generated: "2026-05-09T12:00:00Z"
-last_updated: "2026-05-14T18:05:00Z"
+last_updated: "2026-05-30T23:20:00Z"
 project: adi_s
 project_key: NOKEY
 tracking_system: file-system
@@ -64,11 +64,11 @@ development_status:
   5-2-qa-evaluations-and-messaging: done
   5-3-orchestrator-respects-qa-gate: done 
 
-  epic-6: in-progress
+  epic-6: done
   6-1-run-directory-lifecycle-and-manifest: done
   6-2-executor-payloads-and-shopifypayloadsschema: done
-  6-3-render-pipeline-preview-lovable: backlog
-  6-4-standalone-adi-s-render: backlog
+  6-3-render-pipeline-preview-lovable: done
+  6-4-standalone-adi-s-render: done
   epic-6-retrospective: optional
 
   epic-7: done
@@ -79,12 +79,12 @@ development_status:
   7-5-idempotency-duplicates-and-push-log: done
   epic-7-retrospective: optional
 
-  epic-8: backlog
-  8-1-orchestrated-adi-s-run-with-stage-persistence: backlog
-  8-2-validate-command-wiring: backlog
-  8-3-adi-s-push-command: backlog
-  8-4-logger-to-stdout-and-run-log-with-redaction: backlog
-  8-5-final-review-summary: backlog
-  8-6-exit-code-mapping: backlog
+  epic-8: in-progress
+  8-1-orchestrated-adi-s-run-with-stage-persistence: done
+  8-2-validate-command-wiring: done
+  8-3-adi-s-push-command: done
+  8-4-logger-to-stdout-and-run-log-with-redaction: done
+  8-5-final-review-summary: done
+  8-6-exit-code-mapping: done
   8-7-operator-retry-for-failed-steps-ar35-decision: backlog
   epic-8-retrospective: optional
