@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { loadOpenAIEnv, loadShopifyEnv } from '../../../src/config/env.js';
+import { loadOpenAIEnv, loadShopifyEnv, getRedactionList } from '../../../src/config/env.js';
 import { ConfigError } from '../../../src/errors/map-to-exit-code.js';
 
 function setEnv(vars: Record<string, string | undefined>) {
@@ -103,5 +103,44 @@ describe('loadShopifyEnv [Story 1.5]', () => {
       expect(msg).toContain('SHOPIFY_ADMIN_API_ACCESS_TOKEN');
       expect(msg).toContain('SHOPIFY_API_SECRET_KEY');
     }
+  });
+});
+
+describe('getRedactionList [Decision 4 #4]', () => {
+  let originals: Record<string, string | undefined> = {};
+
+  beforeEach(() => {
+    const keys = [
+      'OPENAI_API_KEY',
+      'SHOPIFY_ADMIN_API_ACCESS_TOKEN',
+      'SHOPIFY_API_SECRET_KEY',
+      'SHOPIFY_STOREFRONT_ACCESS_TOKEN',
+      'HOSTINGER_FTP_PASSWORD',
+      'HOSTINGER_SFTP_PASSWORD',
+    ];
+    originals = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
+  });
+
+  afterEach(() => {
+    setEnv(originals);
+  });
+
+  it('includes deploy and storefront secrets when set', () => {
+    setEnv({
+      OPENAI_API_KEY: 'sk-test-key-12345678',
+      SHOPIFY_ADMIN_API_ACCESS_TOKEN: 'shpat_test_token_12345',
+      SHOPIFY_API_SECRET_KEY: 'test_secret_key_abcde',
+      SHOPIFY_STOREFRONT_ACCESS_TOKEN: 'storefront_token_abcdef',
+      HOSTINGER_FTP_PASSWORD: 'hostinger_ftp_secret',
+      HOSTINGER_SFTP_PASSWORD: undefined,
+    });
+    const list = getRedactionList();
+    expect(list).toContain('storefront_token_abcdef');
+    expect(list).toContain('hostinger_ftp_secret');
+  });
+
+  it('skips secrets shorter than 8 characters', () => {
+    setEnv({ HOSTINGER_FTP_PASSWORD: 'short' });
+    expect(getRedactionList()).not.toContain('short');
   });
 });

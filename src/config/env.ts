@@ -82,6 +82,9 @@ export function getRedactionList(): string[] {
     process.env['OPENAI_API_KEY'],
     process.env['SHOPIFY_ADMIN_API_ACCESS_TOKEN'],
     process.env['SHOPIFY_API_SECRET_KEY'],
+    process.env['SHOPIFY_STOREFRONT_ACCESS_TOKEN'],
+    process.env['HOSTINGER_FTP_PASSWORD'],
+    process.env['HOSTINGER_SFTP_PASSWORD'],
   ];
 
   return candidates.filter((v): v is string => typeof v === 'string' && v.length >= 8);

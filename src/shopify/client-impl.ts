@@ -11,6 +11,7 @@ import type {
 } from './client.js';
 import { ShopifyOperationError } from './client.js';
 import type { ShopifyEnv } from '../config/env.js';
+import { sanitizeGalleryHtml } from '../util/sanitize-html.js';
 
 // ── GraphQL mutations and queries ────────────────────────────────────────────
 
@@ -168,7 +169,7 @@ export class ShopifyClientImpl implements ShopifyClient {
         input: {
           title: input.title,
           handle: input.handle,
-          descriptionHtml: input.bodyHtml,
+          descriptionHtml: sanitizeGalleryHtml(input.bodyHtml),
           metafields: input.metafields.map((m) => ({
             namespace: m.namespace,
             key: m.key,
@@ -300,7 +301,7 @@ export class ShopifyClientImpl implements ShopifyClient {
 
     const productInput = {
       title: input.title,
-      bodyHtml: input.bodyHtml,
+      bodyHtml: sanitizeGalleryHtml(input.bodyHtml),
       vendor: input.vendor,
       productType: input.productType,
       tags: input.purchaseMode === 'contact_for_price'
