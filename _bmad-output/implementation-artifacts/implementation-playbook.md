@@ -1,7 +1,7 @@
 # adi_s — Implementation Playbook
 
 **Created:** 2026-05-14
-**Owner:** Mark
+**Owner:** Adi
 **Purpose:** Baked-in instructions for dev agent sessions implementing the adi_s project.
 
 ## Context
@@ -23,10 +23,10 @@ The planning phase is complete. All artifacts are thorough and implementation-re
 
 | Batch | Epics | What to Build | Pause After? |
 |-------|-------|---------------|-------------|
-| **1** | Epic 1 + Epic 2 | Project scaffold (Commander CLI, toolchain, repo layout, credential contract) + input parsing and validation | Yes — Mark reviews foundation |
+| **1** | Epic 1 + Epic 2 | Project scaffold (Commander CLI, toolchain, repo layout, credential contract) + input parsing and validation | Yes — Adi reviews foundation |
 | **2** | Epic 3 | Research agent: schemas, generic `runAgent`, prompt template engine, persistence | Yes — first real agent, pattern established |
 | **3** | Epic 4 + Epic 5 | Content agent (brand rules, schemas, prompts) + QA agent (evaluations, orchestrator gate) | Yes — content pipeline complete |
-| **4** | Epic 6 | Executor payloads, render pipeline (preview.html + lovable_prompt.md), standalone render command | Yes — local output pack reviewable |
+| **4** | Epic 6 | Executor payloads, render pipeline (`preview.html`), standalone render command | Yes — local output pack reviewable |
 | **5** | Epic 7 | ShopifyClient interface + fakes, draft create, image uploads, collections, idempotency | Yes — external integration needs care |
 | **6** | Epic 8 | Orchestrated run/validate/push wiring, Logger, final summary, exit codes, retry | Yes — everything connected |
 
@@ -60,15 +60,15 @@ These are scattered across the architecture doc but are the most common LLM-dev 
 - **Single model config.** Model string from `config.models.default`, never hardcoded in agent files. [Decision 1.4]
 - **No class hierarchies for agents.** Descriptor + generic runner pattern only. [Decision 1.1 #1]
 
-## Open Decisions (Need Mark's Input)
+## Open Decisions (Need Adi's Input)
 
 These must be resolved before their respective stories are implemented:
 
-- **AR35 (Story 8.7):** Per-step retry — defer to MS1b OR add `--resume-from` flag now. Mark's call.
-- **Brand rules content:** The sample `config/brand-rules.yaml` in Decision 3 is a starting point. Mark refines during Epic 4 integration.
+- **AR35 (Story 8.7):** Per-step retry — defer to MS1b OR add `--resume-from` flag now. Adi's call.
+- **Brand rules content:** The sample `config/brand-rules.yaml` in Decision 3 is a starting point. Adi refines during Epic 4 integration.
 
 ## Communication Style
 
-- **Minimize checkpoints.** Only ask Mark questions when genuinely blocked.
+- **Minimize checkpoints.** Only ask Adi questions when genuinely blocked.
 - **No stop-and-ask at every story boundary.** Implement the full batch, then present results.
 - **If something is ambiguous but the architecture has a reasonable interpretation, go with it.** Flag the assumption in a commit message or code comment if needed.

@@ -4,6 +4,8 @@ A step-by-step guide to running `adi_s` on a brand-new PC. You don't need to be 
 
 > **What is this?** `adi_s` is a local tool that takes an artist (name, photos, product info) and uses AI to write all the gallery copy, SEO, and Shopify-ready data — so onboarding a new artist takes ~15 minutes instead of hours.
 
+> **Public website:** The live gallery site is a separate repo (`guzmmelier-site`), hosted on **Cloudflare Pages**. That site's base code was scaffolded in Lovable once, exported to Git, and is now edited in Cursor — not via Lovable prompts. Read **[docs/platform-architecture.md](docs/platform-architecture.md)** for the full platform map.
+
 ---
 
 ## What you'll do, at a glance
@@ -13,6 +15,25 @@ A step-by-step guide to running `adi_s` on a brand-new PC. You don't need to be 
 3. Add your OpenAI key to a file called `.env`
 4. Drop your artist's info into the `inputs/` folder
 5. Run one command and review the output
+
+---
+
+## Open the dashboard with one click
+
+Once the project is set up (steps below), you can run the whole store from a
+web console — no commands needed.
+
+1. In PowerShell, from the project folder, run this **once** to put an icon on your Desktop:
+
+   ```powershell
+   npm run dashboard:shortcut
+   ```
+
+2. Double-click **"Guzmmelier Store"** on your Desktop anytime. A small window
+   opens and your browser shows the dashboard. **Close that window to stop it.**
+
+Everyday tasks (orders, uploading items, publishing) cost no AI tokens — only the
+clearly-marked AI buttons do.
 
 ---
 
@@ -253,8 +274,7 @@ The two files you'll actually open:
 
 | File | What it is | How to use it |
 |---|---|---|
-| **`preview.html`** | Visual mockup of the artist's page | Double-click to open in your browser |
-| **`lovable_prompt.md`** | Instructions for Lovable.dev | Open, copy contents, paste into Lovable chat |
+| **`preview.html`** | Visual mockup of the artist's page | Double-click to open in your browser — review copy and layout before Shopify push |
 
 The rest are working files the system saves at each stage (you don't usually need to open them):
 

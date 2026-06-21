@@ -6,9 +6,11 @@ inputDocuments:
   - architecture.md
   - implementation-readiness-report-2026-05-05.md
 project_name: 'adi_s'
-user_name: 'Mark'
+user_name: 'Adi'
 date: '2026-05-09'
 ---
+
+> **Amendment — June 2026:** Lovable workflow removed. Site base was Lovable scaffold → Git export. Render = `preview.html` only. **Presentation Agent** (Research → Presentation → Content) emits `presentation-brief.md` for guzmmelier-site UX. See `docs/platform-architecture.md` and `_bmad-output/planning-artifacts/presentation-agent-spec.md`.
 
 # adi_s — Epic Breakdown
 
@@ -65,7 +67,7 @@ This document provides the complete epic and story breakdown for `adi_s`, decomp
 - **FR29:** The Executor can generate a visual preview of the artist page section
 - **FR30:** The Executor can generate a self-contained Lovable-ready AI prompt that produces the artist page when pasted into Lovable's chat
 - **FR31:** The Executor can incorporate the Research Agent's visual direction into the preview and Lovable prompt
-- **FR32:** Mark can override the visual direction and the Executor can regenerate only the preview and Lovable prompt without re-running upstream agents
+- **FR32:** Adi can override the visual direction and the Executor can regenerate only the preview and Lovable prompt without re-running upstream agents
 - **FR33:** The Executor can save all outputs under a structured run directory with a unique run ID
 
 #### Shopify Integration
@@ -80,9 +82,9 @@ This document provides the complete epic and story breakdown for `adi_s`, decomp
 
 #### CLI Interface
 
-- **FR41:** Mark can run `adi_s run <input_dir>` to execute the full AI pipeline with all outputs saved locally and no external system changes
-- **FR42:** Mark can run `adi_s push <output_dir>` to explicitly push persisted payloads to Shopify
-- **FR43:** Mark can run `adi_s validate <input_dir>` to perform preflight checks without spending AI tokens
+- **FR41:** Adi can run `adi_s run <input_dir>` to execute the full AI pipeline with all outputs saved locally and no external system changes
+- **FR42:** Adi can run `adi_s push <output_dir>` to explicitly push persisted payloads to Shopify
+- **FR43:** Adi can run `adi_s validate <input_dir>` to perform preflight checks without spending AI tokens
 - **FR44:** The CLI can display human-readable progress lines showing agent status during execution
 - **FR45:** The CLI can produce a final review summary showing pass/warning/blocked status, output paths, and issues
 - **FR46:** The CLI can return meaningful exit codes (0 success, 1 validation failure, 2 QA blocked, 3 push failure)
@@ -91,8 +93,8 @@ This document provides the complete epic and story breakdown for `adi_s`, decomp
 #### Workflow Orchestration
 
 - **FR48:** The system can execute agents in sequence (Research → Content → QA → Executor) with each agent's output serving as the next agent's input
-- **FR49:** The system can halt the pipeline and report to Mark when an agent cannot proceed (insufficient data, QA blocked)
-- **FR50:** Mark can provide additional guidance or context and retry a failed agent step
+- **FR49:** The system can halt the pipeline and report to Adi when an agent cannot proceed (insufficient data, QA blocked)
+- **FR50:** Adi can provide additional guidance or context and retry a failed agent step
 - **FR51:** The system can persist intermediate outputs at each agent stage so any stage's work is inspectable
 - **FR52:** The system can handle per-product purchase mode throughout the entire pipeline (input → content → QA → Shopify payload)
 
@@ -176,7 +178,7 @@ Architecture-derived implementation requirements (locked across the 8 architectu
 
 #### Logging + Errors (Decision 4)
 
-- **AR25:** Custom `Logger` class (~50 LOC) writes to BOTH stdout AND active run dir's `run_log.md`. Markdown bullet line format: `- HH:MM:SS [LEVEL] [stage] message (key=value)`.
+- **AR25:** Custom `Logger` class (~50 LOC) writes to BOTH stdout AND active run dir's `run_log.md`. Adidown bullet line format: `- HH:MM:SS [LEVEL] [stage] message (key=value)`.
 - **AR26:** Secret redaction at the Logger emission seam, sourced from loaded `.env` values ≥8 chars.
 - **AR27:** Top-level CLI catch in `src/cli/main.ts` calls `mapErrorToExitCode(error)`. Exit codes: `0` success, `1` validation/config, `2` QA blocked (orchestrator-driven, not exception), `3` push failure.
 
@@ -195,7 +197,7 @@ Architecture-derived implementation requirements (locked across the 8 architectu
 #### Validation Gaps to Resolve During Implementation
 
 - **AR34 (FR45 partial):** `renderFinalSummary()` function is needed to emit a structured end-of-run summary to stdout. Sample format provided in `architecture.md` Step 7. Covered by Epic 8 (CLI & orchestration).
-- **AR35 (FR50 partial):** Per-step retry mechanism is partially covered (whole-run re-runs work; per-step does not). Open question: defer to MS1b OR add `adi_s run --resume-from <step>` flag now. Needs Mark decision before story is written.
+- **AR35 (FR50 partial):** Per-step retry mechanism is partially covered (whole-run re-runs work; per-step does not). Open question: defer to MS1b OR add `adi_s run --resume-from <step>` flag now. Needs Adi decision before story is written.
 
 ### UX Design Requirements
 
@@ -264,49 +266,49 @@ _None — `adi_s` is a CLI tool with no UI layer. Visual artifacts (`preview.htm
 
 ### Epic 1: Trustworthy project baseline
 
-Mark can clone a repo that matches the locked stack, layout, and secret-handling rules so every later epic builds on the same foundation.
+Adi can clone a repo that matches the locked stack, layout, and secret-handling rules so every later epic builds on the same foundation.
 
 **FRs covered:** FR47 (credential contract). **ARs covered:** AR1–AR4, AR32–AR33, AR7 (CI guard placeholder). **NFRs:** NFR2, NFR4 (and NFR1/NFR3 enforced as constraints in acceptance criteria).
 
 ### Epic 2: Validated artist catalogs
 
-Mark can point the tool at an input folder and get deterministic validation of structure, required fields, and images before any model spend.
+Adi can point the tool at an input folder and get deterministic validation of structure, required fields, and images before any model spend.
 
 **FRs covered:** FR1–FR6.
 
 ### Epic 3: Research-backed positioning
 
-Mark gets a persisted research report with web-grounded positioning, visual language, and explicit fact vs inference separation for downstream agents.
+Adi gets a persisted research report with web-grounded positioning, visual language, and explicit fact vs inference separation for downstream agents.
 
 **FRs covered:** FR7–FR12. **ARs covered:** AR5–AR10 (Research slice), AR8, AR11–AR14 (minimal run artifact), AR15 (descriptor model pin).
 
 ### Epic 4: Gallery-voice listings
 
-Mark gets structured content (copy + SEO + CTAs) that respects purchase mode and never invents missing product facts.
+Adi gets structured content (copy + SEO + CTAs) that respects purchase mode and never invents missing product facts.
 
 **FRs covered:** FR13–FR19. **ARs covered:** AR5–AR7, AR9–AR10 (Content slice), AR22–AR24, AR14.
 
 ### Epic 5: Quality gate before publish
 
-Mark gets pass / warn / blocked QA with actionable reasons; blocked runs stop before Executor.
+Adi gets pass / warn / blocked QA with actionable reasons; blocked runs stop before Executor.
 
 **FRs covered:** FR20–FR27. **ARs covered:** AR5–AR7, AR9–AR10 (QA slice), AR15, AR24.
 
 ### Epic 6: Local publish pack
 
-Mark gets append-only run directories with Shopify-ready payloads, preview HTML, and Lovable artifacts—including optional render-only refresh.
+Adi gets append-only run directories with Shopify-ready payloads, preview HTML, and Lovable artifacts—including optional render-only refresh.
 
 **FRs covered:** FR28–FR33. **ARs covered:** AR9 (ShopifyPayloadsSchema), AR11–AR14, AR28–AR31.
 
 ### Epic 7: Shopify drafts without surprises
 
-Mark can push persisted payloads to draft products with images, collections, metafields, idempotency, and per-product failure tolerance.
+Adi can push persisted payloads to draft products with images, collections, metafields, idempotency, and per-product failure tolerance.
 
 **FRs covered:** FR34–FR40. **ARs covered:** AR16–AR21.
 
 ### Epic 8: One-command pipeline
 
-Mark can `validate`, `run` the full agent chain, and `push` with progress, summaries, correct exit codes, and persisted stage outputs.
+Adi can `validate`, `run` the full agent chain, and `push` with progress, summaries, correct exit codes, and persisted stage outputs.
 
 **FRs covered:** FR41–FR46, FR48–FR49, FR51–FR52; FR50 via Story 8.7 once AR35 is decided. **ARs covered:** AR25–AR27, AR34.
 
@@ -318,7 +320,7 @@ Mark can `validate`, `run` the full agent chain, and `push` with progress, summa
 
 ### Story 1.1: Commander.js ESM CLI scaffold
 
-As Mark,  
+As Adi,  
 I want an ESM-only Node package with a Commander entry and a no-op `adi_s --help`,  
 So that the CLI contract exists before features land.
 
@@ -331,7 +333,7 @@ So that the CLI contract exists before features land.
 
 ### Story 1.2: Toolchain pins and quality gates
 
-As Mark,  
+As Adi,  
 I want TypeScript 5.7+, ESLint 9 flat config, Prettier, Vitest, and tsup wired,  
 So that the codebase stays consistent as agents land.
 
@@ -343,7 +345,7 @@ So that the codebase stays consistent as agents land.
 
 ### Story 1.3: Repository layout and git hygiene
 
-As Mark,  
+As Adi,  
 I want `src/` packages per architecture plus `prompts/`, `config/`, `inputs/`, `outputs/`, `tests/`, `docs/`,  
 So that later epics drop files into the right homes.
 
@@ -355,7 +357,7 @@ So that later epics drop files into the right homes.
 
 ### Story 1.4: Schema folder guard for nullableOptional
 
-As Mark,  
+As Adi,  
 I want a CI grep (or test) that rejects bare `.optional()` in `src/schemas/`,  
 So that AR7 is mechanically enforced.
 
@@ -367,7 +369,7 @@ So that AR7 is mechanically enforced.
 
 ### Story 1.5: Credential loading contract (no dotenv)
 
-As Mark,  
+As Adi,  
 I want documented `.env` keys and early failure when required secrets are missing,  
 So that FR47 and NFR2 are satisfied without the `dotenv` package (AR3).
 
@@ -385,7 +387,7 @@ So that FR47 and NFR2 are satisfied without the `dotenv` package (AR3).
 
 ### Story 2.1: Parse and extract input directory
 
-As Mark,  
+As Adi,  
 I want `adi_s` to read artist metadata and each product folder into typed structures,  
 So that FR1–FR3 are satisfied before validation.
 
@@ -397,7 +399,7 @@ So that FR1–FR3 are satisfied before validation.
 
 ### Story 2.2: Preflight validation rules
 
-As Mark,  
+As Adi,  
 I want required fields and at least one readable image per product enforced,  
 So that FR4–FR5 block bad runs before tokens are spent.
 
@@ -409,7 +411,7 @@ So that FR4–FR5 block bad runs before tokens are spent.
 
 ### Story 2.3: Validation-only path and exit codes
 
-As Mark,  
+As Adi,  
 I want `validate` to perform the same checks `run` will use,  
 So that FR43 and FR46 (validation branch) behave consistently.
 
@@ -427,7 +429,7 @@ So that FR43 and FR46 (validation branch) behave consistently.
 
 ### Story 3.1: Research Zod schemas and fixtures
 
-As Mark,  
+As Adi,  
 I want `ResearchInputSchema` and `ResearchReportSchema` (including `designLanguageImagery`) with `factSources` separation,  
 So that AR9–AR10 hold for the research boundary.
 
@@ -439,7 +441,7 @@ So that AR9–AR10 hold for the research boundary.
 
 ### Story 3.2: Generic runAgent + Research descriptor
 
-As Mark,  
+As Adi,  
 I want one generic runner and a research descriptor with `tools: [{ type: 'web_search' }]` and pinned model (AR8, AR15),  
 So that AR5–AR6 are satisfied for Research only.
 
@@ -451,7 +453,7 @@ So that AR5–AR6 are satisfied for Research only.
 
 ### Story 3.3: Research prompt template and behavioral FRs
 
-As Mark,  
+As Adi,  
 I want `prompts/research.md` with `{{var}}` rendering and outputs covering style, positioning, mood, and low-confidence behavior,  
 So that FR7–FR11 are reflected in generated copy.
 
@@ -463,7 +465,7 @@ So that FR7–FR11 are reflected in generated copy.
 
 ### Story 3.4: Persist research artifact to run directory
 
-As Mark,  
+As Adi,  
 I want research JSON written atomically into the run tree with manifest bookkeeping,  
 So that NFR9–NFR10 and AR11–AR14 begin for the pipeline.
 
@@ -481,7 +483,7 @@ So that NFR9–NFR10 and AR11–AR14 begin for the pipeline.
 
 ### Story 4.1: Brand rules loader
 
-As Mark,  
+As Adi,  
 I want `config/brand-rules.yaml` loaded and validated via `loadBrandRules()`,  
 So that AR22 and NFR14 hold.
 
@@ -493,7 +495,7 @@ So that AR22 and NFR14 hold.
 
 ### Story 4.2: Content schemas and prompt template
 
-As Mark,  
+As Adi,  
 I want `ContentInputSchema`, `ContentPackageSchema`, and `prompts/content.md`,  
 So that AR9 and AR23 are satisfied and BrandRules flow per AR24.
 
@@ -505,7 +507,7 @@ So that AR9 and AR23 are satisfied and BrandRules flow per AR24.
 
 ### Story 4.3: Content agent integration
 
-As Mark,  
+As Adi,  
 I want the Content agent to produce titles, descriptions, SEO fields, and CTAs per purchase mode without inventing missing facts,  
 So that FR13–FR19 are met.
 
@@ -517,7 +519,7 @@ So that FR13–FR19 are met.
 
 ### Story 4.4: Persist content package
 
-As Mark,  
+As Adi,  
 I want the content package written under the run directory with manifest updates,  
 So that FR51 continuity holds into QA.
 
@@ -535,7 +537,7 @@ So that FR51 continuity holds into QA.
 
 ### Story 5.1: QA schemas and descriptor
 
-As Mark,  
+As Adi,  
 I want `QAInputSchema`, `QAReportSchema`, and a QA descriptor (cheaper model allowed per AR15),  
 So that AR5–AR7 and AR9 hold for QA.
 
@@ -547,7 +549,7 @@ So that AR5–AR7 and AR9 hold for QA.
 
 ### Story 5.2: QA evaluations and messaging
 
-As Mark,  
+As Adi,  
 I want evaluations for brand tone, fabricated facts, Shopify field completeness, and purchase-mode/CTA consistency with pass/warn/blocked and reasons,  
 So that FR20–FR25 are covered.
 
@@ -559,7 +561,7 @@ So that FR20–FR25 are covered.
 
 ### Story 5.3: Orchestrator respects QA gate
 
-As Mark,  
+As Adi,  
 I want blocked QA to stop before Executor while warnings flow to summary,  
 So that FR26–FR27 are enforced.
 
@@ -577,7 +579,7 @@ So that FR26–FR27 are enforced.
 
 ### Story 6.1: Run directory lifecycle and manifest
 
-As Mark,  
+As Adi,  
 I want run IDs and append-only semantics per AR12–AR13,  
 So that FR33 and NFR12 are satisfied.
 
@@ -589,7 +591,7 @@ So that FR33 and NFR12 are satisfied.
 
 ### Story 6.2: Executor payloads and ShopifyPayloadsSchema
 
-As Mark,  
+As Adi,  
 I want local JSON payloads for draft Shopify structure including metafields and purchase mode,  
 So that FR28 and AR9 Executor slice are met (still no network in `run`).
 
@@ -601,7 +603,7 @@ So that FR28 and AR9 Executor slice are met (still no network in `run`).
 
 ### Story 6.3: Render pipeline (preview + Lovable)
 
-As Mark,  
+As Adi,  
 I want `render()` to emit `preview.html`, `lovable_prompt.md`, and reference files per AR28–AR31,  
 So that FR29–FR31 hold and imagery failures degrade gracefully (AR31).
 
@@ -613,7 +615,7 @@ So that FR29–FR31 hold and imagery failures degrade gracefully (AR31).
 
 ### Story 6.4: Standalone `adi_s render`
 
-As Mark,  
+As Adi,  
 I want `adi_s render <run_dir>` to regenerate preview/Lovable outputs into `renders/<render_id>/`,  
 So that FR32 is satisfied without re-running agents (AR29).
 
@@ -631,7 +633,7 @@ So that FR32 is satisfied without re-running agents (AR29).
 
 ### Story 7.1: ShopifyClient interface and fakes
 
-As Mark,  
+As Adi,  
 I want `ShopifyClient` as the only integration surface with `ShopifyClientImpl` and `InMemoryShopifyClient`,  
 So that AR16 and NFR13/NFR8 hold.
 
@@ -643,7 +645,7 @@ So that AR16 and NFR13/NFR8 hold.
 
 ### Story 7.2: Draft product create with metafields
 
-As Mark,  
+As Adi,  
 I want draft products created with required fields and custom metafields,  
 So that FR34 and FR38 hold with AR18 enforced.
 
@@ -655,7 +657,7 @@ So that FR34 and FR38 hold with AR18 enforced.
 
 ### Story 7.3: Staged image uploads and ordering
 
-As Mark,  
+As Adi,  
 I want images uploaded in order via staged uploads,  
 So that FR35 and AR19 are satisfied.
 
@@ -667,7 +669,7 @@ So that FR35 and AR19 are satisfied.
 
 ### Story 7.4: Collections and purchase mode
 
-As Mark,  
+As Adi,  
 I want artist collection assignment and priced vs contact-for-price representation,  
 So that FR36–FR37 are met.
 
@@ -679,7 +681,7 @@ So that FR36–FR37 are met.
 
 ### Story 7.5: Idempotency, duplicates, and push log
 
-As Mark,  
+As Adi,  
 I want slug-based lookup, duplicate warnings, persisted payloads, and `push_log.json` per product with continue-on-failure,  
 So that FR39–FR40 and AR17, AR20–AR21, NFR5, NFR7 are satisfied.
 
@@ -687,7 +689,7 @@ So that FR39–FR40 and AR17, AR20–AR21, NFR5, NFR7 are satisfied.
 
 **Given** a duplicate slug scenario  
 **When** push runs  
-**Then** Mark sees a warning and push log records per-product status without aborting the whole batch on one failure (AR21).
+**Then** Adi sees a warning and push log records per-product status without aborting the whole batch on one failure (AR21).
 
 ---
 
@@ -697,7 +699,7 @@ So that FR39–FR40 and AR17, AR20–AR21, NFR5, NFR7 are satisfied.
 
 ### Story 8.1: Orchestrated `adi_s run` with stage persistence
 
-As Mark,  
+As Adi,  
 I want Research → Content → QA → Executor in order with each stage persisted before the next external call,  
 So that FR48–FR49, FR51–FR52, and NFR6/NFR9 are met.
 
@@ -709,7 +711,7 @@ So that FR48–FR49, FR51–FR52, and NFR6/NFR9 are met.
 
 ### Story 8.2: `validate` command wiring
 
-As Mark,  
+As Adi,  
 I want `adi_s validate` to reuse Epic 2 validators with zero agent calls,  
 So that FR43 is satisfied.
 
@@ -721,7 +723,7 @@ So that FR43 is satisfied.
 
 ### Story 8.3: `adi_s push` command
 
-As Mark,  
+As Adi,  
 I want push to read persisted payloads, call ShopifyClient, and surface batch results,  
 So that FR42, FR40, NFR7 are met.
 
@@ -733,7 +735,7 @@ So that FR42, FR40, NFR7 are met.
 
 ### Story 8.4: Logger to stdout and run_log with redaction
 
-As Mark,  
+As Adi,  
 I want dual logging with secret redaction from env values ≥8 chars,  
 So that FR44, AR25–AR26, and NFR1 are met.
 
@@ -745,7 +747,7 @@ So that FR44, AR25–AR26, and NFR1 are met.
 
 ### Story 8.5: Final review summary
 
-As Mark,  
+As Adi,  
 I want `renderFinalSummary()`-style stdout summary with paths and QA status,  
 So that FR45 and AR34 are met (format per architecture Step 7).
 
@@ -757,7 +759,7 @@ So that FR45 and AR34 are met (format per architecture Step 7).
 
 ### Story 8.6: Exit code mapping
 
-As Mark,  
+As Adi,  
 I want `mapErrorToExitCode` centralized per AR27 covering validation, QA blocked, and push failures,  
 So that FR46 is complete.
 
@@ -769,13 +771,13 @@ So that FR46 is complete.
 
 ### Story 8.7: Operator retry for failed steps (AR35 decision)
 
-As Mark,  
+As Adi,  
 I want either documented whole-run retry **or** `adi_s run --resume-from <step>` after you choose MS1b vs now,  
 So that FR50 is satisfied without guessing product intent.
 
 **Acceptance Criteria:**
 
-**Given** Mark’s recorded decision on AR35 (defer vs implement flag)  
+**Given** Adi’s recorded decision on AR35 (defer vs implement flag)  
 **When** this story is implemented  
 **Then** README and CLI behavior match that decision and QA-blocked reruns do not corrupt prior artifacts.
 
@@ -789,3 +791,115 @@ So that FR50 is satisfied without guessing product intent.
 - **AR35:** Isolated in Story 8.7 pending your call on `--resume-from` vs defer to MS1b.
 
 **Next BMad moves:** Run **`bmad-sprint-planning`** to generate `_bmad-output/implementation-artifacts/sprint-status.yaml`, then **`bmad-create-story`** for the first backlog story.
+
+---
+
+## Epic 9: Enhance existing Shopify listings ✅ DONE
+
+**Goal:** Improve listings already in Shopify preview-first; backup original to `adi_s.original_body`.
+
+| Story | Title | Status |
+|-------|-------|--------|
+| 9.1 | Admin read/update client | done |
+| 9.2 | Enhance pipeline | done |
+| 9.3 | `adi_s enhance` command (preview/`--apply`, `--input-dir`) | done |
+| 9.4 | Enhance tests + live validation | done |
+
+---
+
+## Epic 10: Functional headless site — IN PROGRESS
+
+**Goal:** Static site reads live Shopify via Storefront API; deployed on **Cloudflare Pages**.
+
+> **Amended 2026-06-14:** Story 10.3 hosting changed from Hostinger FTP → Cloudflare Pages. See `sprint-change-proposal-2026-06-14-cloudflare-hosting.md` and `docs/platform-architecture.md`.
+
+| Story | Title | Owner | Acceptance |
+|-------|-------|-------|------------|
+| 10.1 | Storefront metafields + read model spec | dev | PUBLIC_READ metafields; docs delivered | **done** |
+| 10.2 | Site Storefront wiring (Git / Cursor) | operator | Site fetches artist collection products; series tabs | **done** (Itzik template) |
+| 10.3 | **Cloudflare Pages** deploy + SPA routing | operator | `main` → guzmmelier.com; `staging` → staging.guzmmelier.com; deep links; amber banner | **done** |
+| 10.4 | Go-live verification | operator | ≥22 published products visible; inquire CTA; checkout test | ready |
+| 10.5 | **Multi-artist site UI** | dev | `getArtists()` drives index; `ArtistDetail` reads Shopify metafields for any handle | ready |
+| 10.6 | Pilot second artist | operator + dev | adi_s run/push + publish; 10.5 on staging; merge after review | backlog |
+
+**Reference:** `docs/cloudflare-migration.md`, `docs/staging-site.md`, `sprint-session-2026-06-14-staging-complete.md`
+
+---
+
+## Epic 11: Reconcile manual uploads — BACKLOG
+
+**Goal:** Replace one-off reconcile script with `adi_s reconcile --input-dir <artist> [--apply]`.
+
+### Story 11.1: Delete duplicate empty collections
+
+As Adi, I want reconcile to remove known duplicate empty collection handles safely, so store hygiene is repeatable.
+
+### Story 11.2: Normalize vendor, metafields, tags, collections
+
+As Adi, I want manually uploaded products set to Guzmmelier vendor with `adi_s.*` metafields and artist collection assignment.
+
+### Story 11.3: Series heuristics and overrides
+
+As Adi, I want products auto-assigned to series collections (neo-pop, line-art, popi) with optional `--series-map` override.
+
+### Story 11.4: Chain to enhance
+
+As Adi, I want reconcile to optionally run enhance after normalization.
+
+### Story 11.5: Reconcile tests
+
+As Adi, I want unit tests covering normalize logic with InMemoryShopifyClient.
+
+---
+
+## Epic 12: Operator toolkit — IN PROGRESS
+
+### Story 12.1: `adi_s doctor` — **DONE**
+
+As Adi, I want one command reporting env, Shopify connectivity, publish/draft counts, and last run age.
+
+### Story 12.2: Decision inbox
+
+As Adi, I want QA blocks and push failures written to `outputs/_inbox/decisions.md` for review.
+
+### Story 12.3: Inventory in doctor
+
+As Adi, I want doctor to summarize products per collection without a separate script.
+
+---
+
+## Epic 13: Autonomy phase 1 (MS2) — BACKLOG
+
+### Story 13.1: Watch inputs folder
+
+As Adi, I want notification when a new artist folder appears under `inputs/`.
+
+### Story 13.2: Scheduled enhance preview
+
+As Adi, I want documented schedule (Task Scheduler) for enhance preview without auto-apply.
+
+### Story 13.3: Interrupt-only-when rules
+
+As Adi, I want user-guide rules defining when the system asks vs runs silently.
+
+---
+
+## Epic 14: Publication and handle contract — BACKLOG
+
+### Story 14.1: Sync Shopify handle from slug
+
+As Adi, I want push/update to set `product.handle` from `adi_s.product_slug` for registry alignment.
+
+### Story 14.2: Optional `adi_s publish`
+
+As Adi, I want `adi_s publish --collection <handle>` to publish products to Online Store after explicit confirmation.
+
+### Story 14.3: Certificate registry handle doc
+
+As Adi, I want documentation that Lovable `/admin/artworks` handles must match Shopify product handles.
+
+---
+
+## Correct Course note (2026-06-11)
+
+Sprint Change Proposal approved: `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-11.md`

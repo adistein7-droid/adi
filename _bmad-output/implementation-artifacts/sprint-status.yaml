@@ -24,7 +24,7 @@
 #   - done: Retrospective has been completed
 
 generated: "2026-05-09T12:00:00Z"
-last_updated: "2026-05-30T23:20:00Z"
+last_updated: "2026-06-14T22:00:00Z"
 project: adi_s
 project_key: NOKEY
 tracking_system: file-system
@@ -79,12 +79,63 @@ development_status:
   7-5-idempotency-duplicates-and-push-log: done
   epic-7-retrospective: optional
 
-  epic-8: in-progress
+  epic-8: done
   8-1-orchestrated-adi-s-run-with-stage-persistence: done
   8-2-validate-command-wiring: done
   8-3-adi-s-push-command: done
   8-4-logger-to-stdout-and-run-log-with-redaction: done
   8-5-final-review-summary: done
   8-6-exit-code-mapping: done
-  8-7-operator-retry-for-failed-steps-ar35-decision: backlog
+  # AR35 resolved: per-step --resume-from deferred; whole-run re-run is the
+  # supported retry path (documented in docs/user-guide.md). Story closed.
+  8-7-operator-retry-for-failed-steps-ar35-decision: done
   epic-8-retrospective: optional
+
+  # ── Real-goal extension: headless Shopify storefront (docs/headless-shopify-architecture.md) ──
+  epic-9: done          # adi_s enhance — improve existing Shopify listings
+  9-1-admin-read-update-client: done
+  9-2-enhance-pipeline: done
+  9-3-enhance-command-preview-apply: done
+  9-4-enhance-tests: done
+
+  epic-10: in-progress  # functional Storefront-API site -> Cloudflare Pages (amended 2026-06-14)
+  10-1-storefront-data-layer: done
+  10-2-site-storefront-wiring: done             # Git repo, Storefront fetch, Itzik template live
+  10-3-cloudflare-pages-deploy: done           # staging.guzmmelier.com + guzmmelier.com; banner; Hostinger workflows removed
+  10-4-go-live-verification: ready-for-dev      # operator: checkout, inquire CTA, ≥22 products
+  10-5-multi-artist-site-ui: ready-for-dev      # generalize ArtistDetail/Artists from Shopify metafields
+  10-6-pilot-second-artist: backlog             # operator: inputs/ + adi_s; agent: 10.5 on staging
+
+  epic-11: backlog   # adi_s reconcile — formalize manual-upload normalization
+  11-1-delete-duplicate-collections: backlog
+  11-2-normalize-vendor-metafields-collections: backlog
+  11-3-series-heuristics-and-overrides: backlog
+  11-4-chain-to-enhance: backlog
+  11-5-reconcile-tests: backlog
+
+  epic-12: in-progress   # operator toolkit (12.1 shipped)
+  12-1-doctor-command: done
+  12-2-decision-inbox: backlog
+  12-3-inventory-in-doctor: backlog
+
+  epic-13: backlog   # autonomy phase 1 (MS2)
+  13-1-watch-inputs-folder: backlog
+  13-2-scheduled-enhance-preview: backlog
+  13-3-interrupt-only-when-rules: backlog
+
+  epic-14: backlog   # publication and handle contract
+  14-1-sync-shopify-handle-from-slug: backlog
+  14-2-optional-publish-command: backlog
+  14-3-certificate-registry-handle-doc: backlog
+
+  epic-15: in-progress   # Jun store assistant (daily brief, FAQ, approval-first)
+  15-1-shopify-order-read: done
+  15-2-jun-brief-command: done
+  15-3-knowledge-base-faq: done
+  15-4-order-flag-rules: done
+  15-5-jun-unit-tests: done
+  15-6-jun-test-orders: done
+  15-7-jun-intake-flow: backlog
+  15-8-jun-ideas-scout: backlog
+  15-9-scheduled-morning-brief: backlog
+  15-10-approval-queue-ui: backlog

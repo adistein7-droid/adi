@@ -10,8 +10,12 @@ inputDocuments:
   - implementation-readiness-report-2026-05-05.md
 workflowType: 'architecture'
 project_name: 'adi_s'
-user_name: 'Mark'
+user_name: 'Adi'
 date: '2026-05-05'
+---
+
+> **Amendment — June 2026:** Lovable is **not used**. The guzmmelier-site base code was scaffolded in Lovable once, exported to Git, and abandoned to cut costs. Site changes are Cursor + Git (`guzmmelier-site`); adi_s render emits **`preview.html` only** (no `lovable_prompt.md`). FR30–32 and Decision 5 Lovable references in this document are historical. **Canonical:** `docs/platform-architecture.md`.
+
 ---
 
 # Architecture Decision Document
@@ -39,7 +43,7 @@ _This document builds collaboratively through step-by-step discovery. Sections a
 
 ### Technical Constraints & Dependencies
 
-- **Hard fact/inference separation:** The system must never invent prices, materials, dimensions, edition counts, biography details, exhibitions, press, awards, or gallery history. Confirmed facts (Mark's input) and inferred positioning (Research output) must be distinguishable in the data model so QA can validate each appropriately.
+- **Hard fact/inference separation:** The system must never invent prices, materials, dimensions, edition counts, biography details, exhibitions, press, awards, or gallery history. Confirmed facts (Adi's input) and inferred positioning (Research output) must be distinguishable in the data model so QA can validate each appropriately.
 - **Run/push separation:** `run` never touches external systems. Shopify push is always an explicit, separate command that reads from persisted payloads — not from memory.
 - **Publishing safety:** Shopify products created as drafts only. No auto-publishing. Lovable receives a prompt + preview, never direct programmatic edits to the live site (MS1 scope).
 - **Contact-for-price is not a Shopify primitive:** Architecture must define an explicit encoding (price representation + tag/metafield + CTA signal consumed by the Lovable prompt) and propagate it through Content, QA, Executor, and Shopify push.
@@ -666,7 +670,7 @@ export const ShopifyPayloadsSchema = z.object({
 
 These are non-code commitments captured during Decision 1.2 that bind the implementation but require human action before or during Story 1.
 
-**Confirmed by Mark (locked):**
+**Confirmed by Adi (locked):**
 
 - **Purchase modes for MS1:** exactly two — `priced` and `contact_for_price`. No `auction`, `sold`, `reserved`, or `pre-order` modes in MS1. Adding more later requires schema changes affecting every agent.
 - **SEO field length limits:** `metaTitle.max(70)`, `metaDescription.max(160)`. These apply across all agent outputs and Shopify payloads.
@@ -675,8 +679,8 @@ These are non-code commitments captured during Decision 1.2 that bind the implem
 
 **Pending — must complete before MS1 Story 1 (implementation start):**
 
-- **Schema-description prompt review.** Every `.describe()` string in `src/schemas/*.ts` is part of the prompt the LLM receives. Mark must review each one as a prompt (not as code) and confirm or rewrite. Owner: Mark + Architect, jointly. Estimated effort: ~20 minutes review pass.
-- **Brand rules document (Decision 3 dependency).** Decision 1.2's QA schema references `brandRules.voicePrinciples`, `brandRules.bannedPhrases`, `brandRules.requiredCapabilities`. Without a populated brand rules file, both the Content Agent and the QA Agent will guess what "premium gallery voice" means, producing inconsistent rejections and approvals across runs. This is the single most likely source of high QA-rejection rates in early MS1 testing. Owner: Mark, with Tech Writer/UX support. Cannot be deferred past Decision 3.
+- **Schema-description prompt review.** Every `.describe()` string in `src/schemas/*.ts` is part of the prompt the LLM receives. Adi must review each one as a prompt (not as code) and confirm or rewrite. Owner: Adi + Architect, jointly. Estimated effort: ~20 minutes review pass.
+- **Brand rules document (Decision 3 dependency).** Decision 1.2's QA schema references `brandRules.voicePrinciples`, `brandRules.bannedPhrases`, `brandRules.requiredCapabilities`. Without a populated brand rules file, both the Content Agent and the QA Agent will guess what "premium gallery voice" means, producing inconsistent rejections and approvals across runs. This is the single most likely source of high QA-rejection rates in early MS1 testing. Owner: Adi, with Tech Writer/UX support. Cannot be deferred past Decision 3.
 
 ### Decision 1.3: Run Context & Persistence
 
@@ -695,8 +699,8 @@ This pattern was chosen for crash resilience (any halted run is fully inspectabl
 | 5 | **Run directory layout:** as specified in the directory tree below. Append-only — no run dir is ever modified or deleted by the system. | PRD constraint; supports inspection of historical runs and crash recovery. |
 | 6 | **`manifest.json` lifecycle:** created on `run` start with `status: 'in_progress'`. After each agent completes, `agentExecutions[]` is appended atomically. On run end, `status`, `completedAt`, and `exitCode` are finalized. | Crash-resilient debugging: an interrupted run leaves a manifest pinned at its last successful state. |
 | 7 | **Outputs root path:** defaults to `./outputs/` (relative to CWD) but is overridable via config file (`outputsRoot` setting) and CLI flag (`--outputs-root <path>`). | Personal tool; sensible default; configurable for future flexibility. |
-| 8 | **Auto-cleanup of old runs:** **NOT in MS1.** Append-only is the contract. Deferred to MS1b (`adi_s clean --retain-last N` or similar). | Confirmed by Mark. Real disk pressure won't appear at MS1 scale. |
-| 9 | **Concurrent-run protection:** **NOT in MS1.** No file locking, no PID files, no exclusion. Two parallel `adi_s run` invocations would create distinct run dirs but both compete for OpenAI quota. | Confirmed by Mark. Single-user tool; "don't do that" is a sufficient policy. |
+| 8 | **Auto-cleanup of old runs:** **NOT in MS1.** Append-only is the contract. Deferred to MS1b (`adi_s clean --retain-last N` or similar). | Confirmed by Adi. Real disk pressure won't appear at MS1 scale. |
+| 9 | **Concurrent-run protection:** **NOT in MS1.** No file locking, no PID files, no exclusion. Two parallel `adi_s run` invocations would create distinct run dirs but both compete for OpenAI quota. | Confirmed by Adi. Single-user tool; "don't do that" is a sufficient policy. |
 | 10 | **Input digest:** SHA-256 over a stable serialization of (relative path, file size, binary content) for every file under the input directory. Recorded in `manifest.json`. | Reproducibility check across runs of the same artist; cheap to compute at MS1 scale. |
 | 11 | **`run_log.md` content:** a human-readable timeline written line-by-line as the run progresses. Detailed structure decided in the Logging decision (later step). | Placeholder; the file exists and is appended-to from day one. |
 
@@ -839,7 +843,7 @@ This was chosen over (a) tiered specialization (rejected for MS1: introduces mul
 
 ### Decision 2: External Integrations — Shopify Admin API
 
-**Decision:** Shopify is the only external write integration in MS1. All Shopify access goes through a single `ShopifyClient` wrapper (mirroring `PersistenceClient` from Decision 1.3) that uses the GraphQL Admin API (version `2026-01`) via `@shopify/shopify-api` v13's custom-store-app session. `push` is **create-only with skip-if-exists**: idempotency is keyed by an `adi_s.product_slug` metafield, looked up via `productByIdentifier`. Products are always created with `status: DRAFT`; the artist collection auto-publishes to Online Store. **All Shopify-bound images come from local files supplied by Mark in the input directory** and are uploaded via Shopify's staged-upload flow. The wrapper writes a `push_log.json` to the run dir as it progresses, mirroring the manifest lifecycle. Push failures partial-progress safely: re-running `push` against the same run dir reads the log and skips already-completed items.
+**Decision:** Shopify is the only external write integration in MS1. All Shopify access goes through a single `ShopifyClient` wrapper (mirroring `PersistenceClient` from Decision 1.3) that uses the GraphQL Admin API (version `2026-01`) via `@shopify/shopify-api` v13's custom-store-app session. `push` is **create-only with skip-if-exists**: idempotency is keyed by an `adi_s.product_slug` metafield, looked up via `productByIdentifier`. Products are always created with `status: DRAFT`; the artist collection auto-publishes to Online Store. **All Shopify-bound images come from local files supplied by Adi in the input directory** and are uploaded via Shopify's staged-upload flow. The wrapper writes a `push_log.json` to the run dir as it progresses, mirroring the manifest lifecycle. Push failures partial-progress safely: re-running `push` against the same run dir reads the log and skips already-completed items.
 
 This was chosen over (a) REST Admin API (rejected: legacy since Oct 2024, GraphQL is the forward path), and (b) update-on-push semantics (deferred to MS1b: opens hard conflict-resolution questions without enough run-data to design well).
 
@@ -857,15 +861,15 @@ This was chosen over (a) REST Admin API (rejected: legacy since Oct 2024, GraphQ
 | 6 | **Client wrapper interface:** `ShopifyClient` in `src/shopify/client.ts`. Methods: `findOrCreateCollection`, `findProductBySlug`, `stageImageUpload`, `createProductDraft`, `assignProductToCollection`, `setProductMetafields`, `ensureMetafieldDefinitions`. The wrapper composes SDK calls; `push` and tests never touch the SDK directly. | One DI surface. Testable. Failure modes localized. Mirrors Decision 1.3's `PersistenceClient` shape. |
 | 7 | **Idempotency strategy:** Metafield-based custom ID. Each product carries `adi_s.product_slug = <productSlug>` (where `<productSlug>` is the stable id from `ShopifyProductPayload.productSlug`). Lookup via `productByIdentifier(identifier: { customId: { namespace: "adi_s", key: "product_slug", value: <slug> } })`. If found → skip; if not → create with metafield set. | Cleanest in 2026-01. Tags are searchable but not unique. Handles drift if titles change. Metafield is queryable, owned by us, immutable post-create. |
 | 8 | **Push semantics:** **Create-only with skip-if-exists in MS1.** Re-running `push` after a Shopify edit NEVER overwrites edits. Update support deferred to MS1b. | Safer default; matches PRD "duplicate detection before Shopify create". Update opens conflict-resolution questions (which side wins per field) better answered after MS1 produces real data. |
-| 9 | **Image upload — single path:** Staged upload from local file. `stagedUploadsCreate` → HTTP POST bytes to the signed URL → attach via `productCreate.media[].originalSource = <stagedTargetUrl>`. The wrapper takes a local file path; callers never construct stage URLs themselves. | Mark provides all Shopify-bound product images in the input directory; that's the only source of truth. No remote-URL pass-through needed — Lovable design-language imagery (web-search-discovered) is a separate concern that flows into `lovable_prompt.md`, not into Shopify. |
+| 9 | **Image upload — single path:** Staged upload from local file. `stagedUploadsCreate` → HTTP POST bytes to the signed URL → attach via `productCreate.media[].originalSource = <stagedTargetUrl>`. The wrapper takes a local file path; callers never construct stage URLs themselves. | Adi provides all Shopify-bound product images in the input directory; that's the only source of truth. No remote-URL pass-through needed — Lovable design-language imagery (web-search-discovered) is a separate concern that flows into `lovable_prompt.md`, not into Shopify. |
 | 10 | **Collection strategy:** One collection per artist. Handle = `<artist_slug>`. Title = artist display name (from `artistCollection.title` in payload). Body HTML = `artistCollection.bodyHtml` (already in `ShopifyPayloadsSchema` from Decision 1.2). On push: `collectionByHandle` lookup → if exists, leave body unchanged (skip-if-exists rule); if not, `collectionCreate` followed by `publishablePublish` to **Online Store** sales channel. | One artist = one collection per the curatorial model in the PRD. Auto-publishing the collection but keeping products as drafts means: the collection is discoverable in admin & ready to receive products, but products themselves require human review before going live. |
-| 11 | **Shopify collection image (MS1):** Optional, local file only. If Mark drops a `collection_image.{jpg,png}` in the artist's input directory, it is staged-uploaded and attached to the Shopify collection. If absent, the Shopify collection has no image (default placeholder). This is **only the Shopify admin's view of the collection**; it does NOT affect the Lovable-built customer-facing site. | The Lovable site's artist-page design language is a separate output stream (`lovable_prompt.md` + reference imagery) handled in Decision 5. The Shopify collection image is purely an admin-side niceness — useful when browsing collections in Shopify admin, irrelevant to the public storefront which Lovable owns. |
+| 11 | **Shopify collection image (MS1):** Optional, local file only. If Adi drops a `collection_image.{jpg,png}` in the artist's input directory, it is staged-uploaded and attached to the Shopify collection. If absent, the Shopify collection has no image (default placeholder). This is **only the Shopify admin's view of the collection**; it does NOT affect the Lovable-built customer-facing site. | The Lovable site's artist-page design language is a separate output stream (`lovable_prompt.md` + reference imagery) handled in Decision 5. The Shopify collection image is purely an admin-side niceness — useful when browsing collections in Shopify admin, irrelevant to the public storefront which Lovable owns. |
 | 12 | **Metafield namespace:** All metafields use namespace `adi_s` (configurable via `config.shopify.metafieldNamespace`, default `"adi_s"`). Specific keys are data-driven from agent payloads — only the namespace is constant in code. | Single namespace = clean ownership. Configurable so a future fork or team install could rename without code changes. |
 | 13 | **Metafield definition registration:** First push for a store calls `metafieldDefinitionCreate` (idempotent on `(namespace, key)` — duplicate creates return existing definition without error per 2026-01 behavior) for every metafield key the system will write. Subsequent pushes assume definitions exist; missing definitions cause `push_log.json` to record a warning per affected product. | Without definitions, metafields are "orphan" data — invisible in admin, untyped, easy to drift. Definitions also enforce types — defense in depth alongside our local Zod validation. |
 | 14 | **Rate-limit handling:** Use SDK's built-in 429 retry + exponential backoff. Wrap each operation in a `withCostBudget` helper that reads response `extensions.cost.requestedQueryCost` and `throttleStatus.currentlyAvailable` and pauses if available < 30. Single shared budget across the push session. | Defensive but right-sized. At our volume (5–15 products × ~30 calls/run × 1 run/day) we will never approach Standard plan's 100 pts/sec. The cost-aware pause is a 5-line safety net. |
 | 15 | **Failure recovery:** `push_log.json` is appended-to atomically per product result (`{ productSlug, status: 'created'|'skipped'|'failed', error?, shopifyProductId?, completedAt }`). Re-running `push` against the same run dir reads the log first and short-circuits already-completed entries (status `created` or `skipped`) without re-querying Shopify. | Crash-resilient, mirrors Decision 1.3's append-only run-dir pattern. Retry is cheap. |
 | 16 | **Push order of operations:** (1) Validate `shopify_payloads.json` exists & schema-validates → (2) Auth + custom-app session → (3) `ensureMetafieldDefinitions` (idempotent) → (4) `findOrCreateCollection` → (5) For each product: read `push_log.json` to skip if already done; else `findProductBySlug`; if exists, log skip; else stage images → `productCreate` (status DRAFT) with metafields + collection assigned in single mutation where supported, else split across `productCreate` + `collectionAddProducts` → append `push_log.json` entry → (6) Finalize log with summary → (7) Exit `0` (all OK or skipped) or `3` (any failure). | Mirrors `manifest.json` lifecycle. Each step is independently testable. |
-| 17 | **Update support:** **NOT in MS1.** Deferred to MS1b. | Confirmed by Mark. Filesystem-as-contract; push is one-way for MS1. |
+| 17 | **Update support:** **NOT in MS1.** Deferred to MS1b. | Confirmed by Adi. Filesystem-as-contract; push is one-way for MS1. |
 | 18 | **Multi-store support:** **NOT in MS1.** Single store hardcoded via `SHOPIFY_STORE_DOMAIN`. | Single user, single gallery. |
 | 19 | **Webhook integration:** **NOT in MS1.** No webhook listeners. `push` is one-shot. | Personal CLI; no daemon process. |
 | 20 | **Test strategy:** (a) `InMemoryShopifyClient` implementing the same interface, used by all unit tests of `push` and the wrapper. (b) Optional integration tests against a Shopify development store (CLI-provisioned), gated behind `SHOPIFY_INTEGRATION_TEST=1`. (c) No VCR-style record/replay for MS1. | Aligns with Decision 1.1's fake-OpenAI testing pattern. Integration tests are useful but not blocking for CI. |
@@ -884,7 +888,7 @@ This was chosen over (a) REST Admin API (rejected: legacy since Oct 2024, GraphQ
 
 #### Cross-Reference: Lovable Design-Language Reference Imagery
 
-The "AI-discovered imagery via web search of artist name + Instagram links Mark provides" requirement is **not** a Shopify-integration concern. It lives in the **Lovable output stream**, which is a two-artifact deliverable owned by Decision 5 (render step):
+The "AI-discovered imagery via web search of artist name + Instagram links Adi provides" requirement is **not** a Shopify-integration concern. It lives in the **Lovable output stream**, which is a two-artifact deliverable owned by Decision 5 (render step):
 
 - `lovable_prompt.md` — text instructions for Lovable describing the design language for the artist's section of the site.
 - **Reference imagery** — one or more image files saved into the run directory alongside the prompt, referenced by the prompt.
@@ -892,7 +896,7 @@ The "AI-discovered imagery via web search of artist name + Instagram links Mark 
 **Inputs that feed the reference imagery:**
 
 - Web-search results for the artist's name (portraits, studio shots, in-situ artwork) — gathered by a future Research Agent web-search capability.
-- Instagram links Mark optionally provides in the per-artist input directory.
+- Instagram links Adi optionally provides in the per-artist input directory.
 
 This reference imagery NEVER becomes a Shopify product or collection image. The Shopify image path (Decision 2, sub-decision #9) and the Lovable design-language imagery stream are fully independent. Decision 5 will lock the storage location, filename convention, and how the prompt references them. A Research Agent capability amendment will define the web-search tool used to source web imagery.
 
@@ -936,7 +940,7 @@ For each product or the optional collection image:
 - **API version drift is impossible without a deliberate config change.** Pin in code, in config, AND in manifest. A future Shopify breaking change in `2026-04` doesn't silently break old runs.
 - **Image-handling surface is small and uniform.** Single staged-upload code path, one place to debug, one MIME-type policy. Lovable design-language imagery is a separate output stream owned by Decision 5 — Decision 2 stays focused on "Shopify product/collection bytes from local files."
 - **Cost auditing is built in.** Every push session logs total `actualQueryCost` to `run_log.md` and to `manifest.json` (extending `agentExecutions` shape with `pushExecution`). At Standard plan rates this is informational, not a budget control.
-- **Metafield definitions create a soft schema in Shopify itself.** Once registered, the admin UI shows typed fields; clients querying the data get type guarantees. This makes manual review post-push easier for Mark.
+- **Metafield definitions create a soft schema in Shopify itself.** Once registered, the admin UI shows typed fields; clients querying the data get type guarantees. This makes manual review post-push easier for Adi.
 
 #### Open Items Still Deferred
 
@@ -953,27 +957,27 @@ For each product or the optional collection image:
 
 These are non-code commitments captured during Decision 2 that bind implementation but require human action before or during Story 1.
 
-**Confirmed by Mark (locked):**
+**Confirmed by Adi (locked):**
 
 - Idempotency via `adi_s.product_slug` metafield + `productByIdentifier` lookup.
 - Create-only push semantics in MS1; no update-on-push.
-- **Single image upload path** for Shopify: local file → staged upload. Mark provides all product images. Optional `collection_image.{jpg,png}` in input dir for the Shopify collection's admin-side image.
+- **Single image upload path** for Shopify: local file → staged upload. Adi provides all product images. Optional `collection_image.{jpg,png}` in input dir for the Shopify collection's admin-side image.
 - Collection auto-publishes to Online Store; products stay drafts.
 - **AI-discovered design-language imagery for the Lovable site is a Decision 5 concern, not Decision 2.** Reference imagery (artist portraits, Instagram, web search) flows into `lovable_prompt.md`, never into Shopify.
-- **Lovable output is a two-artifact deliverable:** `lovable_prompt.md` + reference image(s). Reference imagery is sourced from web search of the artist's name and Instagram links Mark provides in the input directory. This stream is fully separate from the Shopify image path. Storage layout, filename convention, and prompt-to-image referencing are owned by Decision 5.
+- **Lovable output is a two-artifact deliverable:** `lovable_prompt.md` + reference image(s). Reference imagery is sourced from web search of the artist's name and Instagram links Adi provides in the input directory. This stream is fully separate from the Shopify image path. Storage layout, filename convention, and prompt-to-image referencing are owned by Decision 5.
 
 **Pending — must complete before MS1 Story 1 (implementation start):**
 
-- **Shopify custom app registration via Dev Dashboard.** Mark must register the custom app at `partners.shopify.com` Dev Dashboard (the legacy admin "Develop apps" path is closed since Jan 1, 2026), install on his store, and copy `Admin API Access Token` + `API Secret Key` into a local `.env` file. Verify scopes include `write_products` + `read_products`. Owner: Mark. Documented in `docs/developer-guide.md`.
-- **Test store access.** A development store provisioned via Shopify CLI (`shopify app dev`) for integration tests. Optional but recommended; lets MS1 development happen without touching the production gallery store. Owner: Mark.
-- **Decide on existing-products policy.** If Mark's production store already has products from prior manual entry, the metafield-based `productByIdentifier` lookup will not find them (they lack the `adi_s.product_slug` metafield). They will be re-created by `push` as new products. **Mark must confirm:** for the first MS1 push, is the target store empty of artist products, OR will Mark manually backfill `adi_s.product_slug` metafields on existing products to prevent duplicates? Owner: Mark, before first push.
+- **Shopify custom app registration via Dev Dashboard.** Adi must register the custom app at `partners.shopify.com` Dev Dashboard (the legacy admin "Develop apps" path is closed since Jan 1, 2026), install on his store, and copy `Admin API Access Token` + `API Secret Key` into a local `.env` file. Verify scopes include `write_products` + `read_products`. Owner: Adi. Documented in `docs/developer-guide.md`.
+- **Test store access.** A development store provisioned via Shopify CLI (`shopify app dev`) for integration tests. Optional but recommended; lets MS1 development happen without touching the production gallery store. Owner: Adi.
+- **Decide on existing-products policy.** If Adi's production store already has products from prior manual entry, the metafield-based `productByIdentifier` lookup will not find them (they lack the `adi_s.product_slug` metafield). They will be re-created by `push` as new products. **Adi must confirm:** for the first MS1 push, is the target store empty of artist products, OR will Adi manually backfill `adi_s.product_slug` metafields on existing products to prevent duplicates? Owner: Adi, before first push.
 
 ### Decision 3: Configuration Files (Brand Rules + Prompt Templates)
 
 **Decision:** Two related concerns settled together because both involve "data files consumed by agents at runtime, not hardcoded in source":
 
 1. **Brand rules** — single YAML file at `config/brand-rules.yaml`, Zod-validated on load, passed as a `BrandRules` object into Content Agent, QA Agent, and the Render step's `lovable_prompt.md` site-level header.
-2. **Prompt templates** — Markdown files at `prompts/<agent_name>.md` (already established by Decision 1.1's worked example), interpolated by a bespoke ~30-LOC `{{var}}` substitution utility at `src/prompts/render.ts`. **No template library.** Variables are a flat string map derived from the agent's `inputSchema` instance — caller pre-formats arrays/objects into strings before handing off.
+2. **Prompt templates** — Adidown files at `prompts/<agent_name>.md` (already established by Decision 1.1's worked example), interpolated by a bespoke ~30-LOC `{{var}}` substitution utility at `src/prompts/render.ts`. **No template library.** Variables are a flat string map derived from the agent's `inputSchema` instance — caller pre-formats arrays/objects into strings before handing off.
 
 This was chosen over (a) **TOML for brand rules** (rejected: awkward multi-line strings for tone-phrase samples); (b) **JSON for brand rules** (rejected: no comments, painful to hand-edit, verbose for nested voice rules); (c) **TypeScript module for brand rules** (rejected: violates PRD line 408 — "configurable without code changes"); (d) **Mustache.js / Handlebars for prompts** (rejected: iteration/conditional features unused because schema-driven structured outputs let the model iterate internally per the output schema's array shapes; one extra dep with no payoff); (e) **ETA for prompts** (rejected: discontinued per May 2026 maintainer status).
 
@@ -981,10 +985,10 @@ This was chosen over (a) **TOML for brand rules** (rejected: awkward multi-line 
 
 | # | Decision | Rationale |
 |---|---|---|
-| 1 | **Brand rules format: YAML** via `yaml@2.8.4` (no transitive deps, ISC license, multi-line string support, comments allowed) | Human-friendly for Mark to hand-edit voice principles, forbidden language, sample phrases. YAML 1.2 + comments + heredoc-style strings are the right shape for the data. |
+| 1 | **Brand rules format: YAML** via `yaml@2.8.4` (no transitive deps, ISC license, multi-line string support, comments allowed) | Human-friendly for Adi to hand-edit voice principles, forbidden language, sample phrases. YAML 1.2 + comments + heredoc-style strings are the right shape for the data. |
 | 2 | **Brand rules location: `config/brand-rules.yaml`** (single file, top-level `config/` dir) | Separates "data the user edits" from `src/` (code) and `prompts/` (agent instructions). Single file keeps the schema cohesive in MS1; split per-concern only if it grows unwieldy in MS1b. |
 | 3 | **Brand rules Zod schema:** `BrandRulesSchema` in `src/schemas/brand-rules.ts`. Top-level fields (MS1): `version: z.literal('1')`, `voice: { principles: string[], samplePhrases: string[], forbiddenPatterns: string[] }`, `claims: { forbiddenClaims: string[], requiredDisclosures: { pricedProduct?: string, contactForPrice?: string, collectionPage?: string } }`, `preview: { palette?: { background?, text?, accent? }, typography?: { bodyFamily?, uiFamily? } }` (overrides Decision 5 #9 defaults; all `nullableOptional`). | Typed contract that QA can grep against and Content/Render can read. `version` field future-proofs schema migration. Preview overrides hook into the existing `preview.html` style block without re-architecting Decision 5. |
-| 4 | **Loading lifecycle:** `loadBrandRules()` runs once at CLI startup, before any agent execution. Reads `config/brand-rules.yaml`, parses YAML, validates against `BrandRulesSchema`, throws `ConfigError('brand-rules', issues[])` on failure → CLI exits with code `1` (validation failure). No hot reload. | Fail-fast = bug surfaces immediately. Single user, single CLI run = no need for file watchers. Mark edits → restart. |
+| 4 | **Loading lifecycle:** `loadBrandRules()` runs once at CLI startup, before any agent execution. Reads `config/brand-rules.yaml`, parses YAML, validates against `BrandRulesSchema`, throws `ConfigError('brand-rules', issues[])` on failure → CLI exits with code `1` (validation failure). No hot reload. | Fail-fast = bug surfaces immediately. Single user, single CLI run = no need for file watchers. Adi edits → restart. |
 | 5 | **Where `BrandRules` flows:** `runAgent` is amended to accept an optional `brandRules?: BrandRules` field on the descriptor; when present, it's added to the prompt template's variable scope as `{{brand}}` (a JSON-stringified subset, NOT the full object — see #6). Content Agent and QA Agent descriptors set this; Research and Executor leave it unset. Render step's orchestrator passes `BrandRules` directly into the pure render function (per Decision 5 #1). | Brand rules are NOT relevant to Research (facts only) or Executor (mechanical payload assembly). Passing them only where they matter prevents unintended prompt-content drift. |
 | 6 | **`{{brand}}` interpolation contract:** Whatever subset the prompt needs is pre-stringified in the agent's input-mapper layer — the prompt template never sees a JS object. Example for Content Agent: `{ brand: { voicePrinciples: rules.voice.principles.join('\n- '), samplePhrases: rules.voice.samplePhrases.join('\n- '), forbiddenPatterns: rules.voice.forbiddenPatterns.join(', ') } }`. | Keeps the prompt-render utility dumb (no nested-key resolution, no JSON formatting). All formatting decisions live in TS where they're typed and testable. |
 | 7 | **Prompt template engine: bespoke `{{var}}` regex substitution.** Implementation: `renderPrompt(template: string, vars: Record<string, string>): string` — replaces every `{{key}}` (whitespace-tolerant: `{{ key }}`) with `vars[key]`. Throws `PromptRenderError(templatePath, missingKey)` if a `{{key}}` has no matching var. ~30 LOC. | Aligns with Decision 5 #2 ("no template library") precedent. No iteration/conditional features needed because the OpenAI structured-output schema does the iteration enforcement. Lower deps + lower drift risk + transparent failure mode. |
@@ -1068,7 +1072,7 @@ claims:
     collectionPage: null
 ```
 
-This sample is a starting point committed to the repo; Mark refines voice/claims content during Story 3 (Content Agent) or Story 4 (QA Agent) integration.
+This sample is a starting point committed to the repo; Adi refines voice/claims content during Story 3 (Content Agent) or Story 4 (QA Agent) integration.
 
 #### `renderPrompt` — Implementation Sketch
 
@@ -1107,7 +1111,7 @@ export function renderPrompt(
 
 #### Implications Locked by This Decision
 
-- **Mark can re-tune voice without a rebuild.** Edit `config/brand-rules.yaml`, run `adi_s run` again. The QA Agent re-evaluates against new forbidden patterns; the Content Agent re-anchors to new sample phrases. No code changes, no PR.
+- **Adi can re-tune voice without a rebuild.** Edit `config/brand-rules.yaml`, run `adi_s run` again. The QA Agent re-evaluates against new forbidden patterns; the Content Agent re-anchors to new sample phrases. No code changes, no PR.
 - **QA Agent has a typed, testable contract for "what passes."** `forbiddenPatterns` and `forbiddenClaims` become grep-targets in QA's prompt + code. Tests assert against fixtures.
 - **Prompts stay simple.** Pure variable interpolation pushes structural complexity into the schema (where it's typed) and the per-agent input-mapper (where it's testable). No prompt-engine version drift.
 - **`{{brand}}` in prompts is a single, agreed-upon convention.** Content/QA prompt templates can reference brand voice without each prompt re-templating from scratch.
@@ -1124,21 +1128,21 @@ export function renderPrompt(
 
 #### Author Confirmations & Pending Reviews
 
-**Confirmed by Mark (locked):**
+**Confirmed by Adi (locked):**
 
 - Brand rules in YAML at `config/brand-rules.yaml`, single file, version-tagged.
-- Prompt templates as Markdown at `prompts/<agent_name>.md`, bespoke `{{var}}` interpolation, no template library.
+- Prompt templates as Adidown at `prompts/<agent_name>.md`, bespoke `{{var}}` interpolation, no template library.
 - `BrandRules` flows to Content + QA + Render only; Research and Executor never see it.
 - Initial schema covers voice, claims/disclosures, optional preview overrides — extensible later without breaking changes (add fields as `nullableOptional`).
 
 **Pending — must complete before MS1 Story 1 (implementation start):**
 
-- **Mark drafts the initial `config/brand-rules.yaml` content.** The sample in this decision is a starting point, not a finalized artifact. Mark should iterate on `voice.principles`, `voice.samplePhrases`, `voice.forbiddenPatterns`, and `claims.forbiddenClaims` based on actual Guzmmelier brand voice. **Owner:** Mark, before Story 3 (Content Agent) or Story 4 (QA Agent) — whichever comes first.
-- **Sample-phrase calibration.** After first end-to-end run, Mark should review what the Content Agent produces against the sample phrases and either (a) accept the output as on-voice, or (b) refine the samples to better steer future runs. **Owner:** Mark, during first MS1 dry run.
+- **Adi drafts the initial `config/brand-rules.yaml` content.** The sample in this decision is a starting point, not a finalized artifact. Adi should iterate on `voice.principles`, `voice.samplePhrases`, `voice.forbiddenPatterns`, and `claims.forbiddenClaims` based on actual Guzmmelier brand voice. **Owner:** Adi, before Story 3 (Content Agent) or Story 4 (QA Agent) — whichever comes first.
+- **Sample-phrase calibration.** After first end-to-end run, Adi should review what the Content Agent produces against the sample phrases and either (a) accept the output as on-voice, or (b) refine the samples to better steer future runs. **Owner:** Adi, during first MS1 dry run.
 
 ### Decision 5: Render Step (`preview.html`, `lovable_prompt.md`, Design-Language Reference Imagery)
 
-**Decision:** A pure-function render step turns `shopify_payloads.json` (and `research_report.json` for design-language imagery) into three artifacts in the run directory: `preview.html` (self-contained, base64-embedded images, browser-viewable), `lovable_prompt.md` (Markdown handoff for the Lovable site builder), and `lovable_references/` (a folder of locally-saved design-language reference images that the Lovable prompt links to). The render step runs automatically at end of `adi_s run`, AND is invokable standalone via `adi_s render <run_dir>` for visual-direction overrides (FR32) — overrides land in append-only sibling `renders/<render_id>/` subdirs so the original render is preserved. Design-language reference imagery is discovered by the Research Agent via OpenAI's `web_search` tool (which is combinable with structured output in a single API call); the render step picks top 3 candidates with type-diversity (portrait + studio + work-in-situ when available) and downloads them locally. **No AI calls happen in the render step itself.** Render failure to obtain reference imagery never blocks output — text-only Lovable prompt is always produced.
+**Decision:** A pure-function render step turns `shopify_payloads.json` (and `research_report.json` for design-language imagery) into three artifacts in the run directory: `preview.html` (self-contained, base64-embedded images, browser-viewable), `lovable_prompt.md` (Adidown handoff for the Lovable site builder), and `lovable_references/` (a folder of locally-saved design-language reference images that the Lovable prompt links to). The render step runs automatically at end of `adi_s run`, AND is invokable standalone via `adi_s render <run_dir>` for visual-direction overrides (FR32) — overrides land in append-only sibling `renders/<render_id>/` subdirs so the original render is preserved. Design-language reference imagery is discovered by the Research Agent via OpenAI's `web_search` tool (which is combinable with structured output in a single API call); the render step picks top 3 candidates with type-diversity (portrait + studio + work-in-situ when available) and downloads them locally. **No AI calls happen in the render step itself.** Render failure to obtain reference imagery never blocks output — text-only Lovable prompt is always produced.
 
 This was chosen over (a) using a templating library like Handlebars/EJS (rejected: native ES tagged template literals are sufficient for two templates and avoid library version drift), (b) embedding remote URL references only without local downloads (rejected: makes the run dir non-portable and breaks when sources go down), (c) running the render inside the Executor agent as a `postProcess` hook (rejected per Decision 1.1 sub-decision #9 — keeps the runner generic), and (d) making the visual-direction override an in-place overwrite (rejected: violates the append-only run-dir contract from Decision 1.3).
 
@@ -1148,15 +1152,15 @@ This was chosen over (a) using a templating library like Handlebars/EJS (rejecte
 |---|---|---|
 | 1 | **Render is a pure function.** Signature: `render({ shopifyPayloads, factSources, designLanguageImagery, brandRules }) → { previewHtml: string, lovablePromptMd: string, referenceImageBytes: Array<{ filename, bytes }> }`. No AI, no Shopify, no network for the function itself (image fetch happens in a separate orchestrator that calls the function). | Trivially testable. Idempotent. Re-runnable. |
 | 2 | **Template engine: native ES tagged template literals.** No library. One file `src/render/templates.ts` exports `previewHtml(...)` and `lovablePromptMd(...)`. | Two templates total in MS1; library is dead weight. Stays close to TypeScript types. Aligns with simplicity preference. |
-| 3 | **Output artifacts:** `preview.html` (self-contained — inline CSS, base64-embedded product images), `lovable_prompt.md` (Markdown), `lovable_references/<ordinal>_<type>.<ext>` (locally-saved design-language reference images). All written via `PersistenceClient.writeText` per Decision 1.3 (text + binary write helpers). | Self-contained `preview.html` is shareable and screenshotable. `lovable_references/` makes the run dir hand-overable. |
+| 3 | **Output artifacts:** `preview.html` (self-contained — inline CSS, base64-embedded product images), `lovable_prompt.md` (Adidown), `lovable_references/<ordinal>_<type>.<ext>` (locally-saved design-language reference images). All written via `PersistenceClient.writeText` per Decision 1.3 (text + binary write helpers). | Self-contained `preview.html` is shareable and screenshotable. `lovable_references/` makes the run dir hand-overable. |
 | 4 | **Design-language imagery — discovery (Research Agent amendment via Decision 1.1):** Research Agent's descriptor sets `tools: [{ type: 'web_search' }]`. Research's prompt instructs it to search for `<artist name>`, `<artist name> studio`, `<artist name> Instagram`, `<artist name> exhibition`, plus any explicit social/web URLs from artist input. | Combined web_search + structured output in one Responses API call (verified May 2026). Runner amendment is ~3 lines. Other agents leave `tools` unset and behave identically to today. |
 | 5 | **Schema amendment to Decision 1.2:** `ResearchReportSchema.factSources.inferredAnalysis` gains a required field: `designLanguageImagery: Array<{ url, sourceDescription, citation, rationale, type, confidence }>` where `type` is `'portrait' \| 'studio' \| 'work_in_situ' \| 'editorial' \| 'other'` and `confidence` is `number().min(0).max(1)`. Empty array allowed (zero candidates is a valid result). | Typed, citable, ranked. QA can validate well-formed URLs and sane confidence values. Renderer's selection logic is mechanical against this shape. |
 | 6 | **Selection logic in Render step:** Pick **top 3** candidates. First pass: prefer one each of `portrait`, `studio`, `work_in_situ` if present in candidates (highest-confidence per type). Second pass: fill remaining slots with highest-confidence remaining (any type). Logged: which were picked, which were skipped, why (size below threshold, fetch failed, etc.). | Diversity over quantity. 3 reference images is enough for Lovable to absorb mood without overloading the prompt. Hardcoded for MS1; configurable via brand rules (Decision 3) in MS1b. |
 | 7 | **Image fetch & local save:** For each selected candidate: Node native `fetch` → validate `Content-Type` is `image/jpeg`, `image/png`, or `image/webp` → validate fetched bytes meet size threshold (≥800px on long edge — checked via lightweight `image-size` package OR by reading PNG/JPEG headers manually) → atomic write to `lovable_references/<ordinal>_<type>.<ext>` with sanitized filename. On 4xx, timeout, format/size failure: skip; pick next-ranked candidate; log the skip. | Self-contained run dir. Resilient to common failure sources (Instagram scraping blocks, gallery hotlink protection). |
-| 8 | **`lovable_prompt.md` structure** (Markdown sections in order): (a) Site-level header — gallery context, brand voice excerpt from `brandRules`, top-of-prompt instructions to Lovable. (b) Artist section — collection title, body, "Design Language Reference" subsection embedding `![<sourceDescription>](lovable_references/<file>)` for each picked image, with citation URLs as footnotes (`[^1]: <originalUrl>`). (c) Visual direction notes from `factSources.inferredAnalysis.pageMoodRecommendation`. (d) Per-product cards — title, hero image (relative path to product image we already provided to Shopify), description, CTA per purchase mode (`Add to Cart` / `Inquire About This Piece`). | Markdown is Lovable's native input. Embedded local references + URL citations gives Lovable both the bytes (immediate use) and provenance (visual lineage). Per-product cards make the storefront layout intent explicit. |
+| 8 | **`lovable_prompt.md` structure** (Adidown sections in order): (a) Site-level header — gallery context, brand voice excerpt from `brandRules`, top-of-prompt instructions to Lovable. (b) Artist section — collection title, body, "Design Language Reference" subsection embedding `![<sourceDescription>](lovable_references/<file>)` for each picked image, with citation URLs as footnotes (`[^1]: <originalUrl>`). (c) Visual direction notes from `factSources.inferredAnalysis.pageMoodRecommendation`. (d) Per-product cards — title, hero image (relative path to product image we already provided to Shopify), description, CTA per purchase mode (`Add to Cart` / `Inquire About This Piece`). | Adidown is Lovable's native input. Embedded local references + URL citations gives Lovable both the bytes (immediate use) and provenance (visual lineage). Per-product cards make the storefront layout intent explicit. |
 | 9 | **`preview.html` styling:** Minimal premium-gallery aesthetic. Serif body typography (`Cormorant Garamond` or system serif fallback), sans-serif UI accents, generous whitespace (≥48px gutters), monochrome palette with one accent color (default `#1a1a1a` text on `#fafaf7` background, `#806040` accent). Inline CSS, no external framework, no JS. Self-contained file under ~50KB plus embedded images. Renders as a vertical scroll: gallery header → artist collection block → product cards (3-column grid above 900px, single-column below). | Premium feel matters for self-review and screenshot-sharing. Inline CSS = portable. No framework = no version drift. |
 | 10 | **Visual direction override (FR32):** New CLI command: `adi_s render <run_dir> [--design-mood <text-override>] [--imagery-source <local-dir>]`. Re-runs ONLY the Render step against an existing run dir's `shopify_payloads.json` + `research_report.json`. Output goes to a sibling subdir: `outputs/<artist>/<run>/renders/<render_YYYYMMDD_HHMMSS_xxxx>/`. The original `preview.html` / `lovable_prompt.md` / `lovable_references/` at the run-dir root remain untouched. | FR32 satisfied without re-running any agent. Append-only sub-rendering is auditable; original render is preserved as the primary. |
-| 11 | **Override flag semantics:** `--design-mood "<text>"` overrides `factSources.inferredAnalysis.pageMoodRecommendation` for this render only (does not modify `research_report.json` on disk). `--imagery-source <local-dir>` overrides design-language imagery: instead of using `designLanguageImagery` candidates from the report, the render scans the local dir for image files and picks the first 3 (or all, if fewer than 3). | Lets Mark either nudge the AI's mood call OR fully take over imagery without re-running Research. |
+| 11 | **Override flag semantics:** `--design-mood "<text>"` overrides `factSources.inferredAnalysis.pageMoodRecommendation` for this render only (does not modify `research_report.json` on disk). `--imagery-source <local-dir>` overrides design-language imagery: instead of using `designLanguageImagery` candidates from the report, the render scans the local dir for image files and picks the first 3 (or all, if fewer than 3). | Lets Adi either nudge the AI's mood call OR fully take over imagery without re-running Research. |
 | 12 | **`render` failure modes:** (a) Zero usable design-language candidates after fetch attempts → render proceeds, `lovable_prompt.md` has text-only design notes; warning logged. (b) Template render throws → fails with `validation_failed` exit code `1`. (c) Disk full mid-write → atomic-write rule from Decision 1.3 protects existing files. (d) Run dir missing or corrupted when invoked standalone → exit `1` with clear error. | Render is best-effort enrichment for imagery; never blocks on imagery. Text output is always produced. |
 | 13 | **Web search budget:** Web search via OpenAI Responses API adds tokens (~$0.025–$0.05 per search call, May 2026 pricing) plus the artist research query tokens. At ~5 search calls per Research Agent run, ~$0.25 added per artist. Recorded in `manifest.json` (extending `agentExecutions[].tokensUsed` with optional `webSearchCalls: number`). No budget cap in MS1. | Informational at our volume. No budget gate needed; data lets you decide a cap later if it ever matters. |
 | 14 | **Render runs both inline and standalone:** Inline at end of `adi_s run` (after Executor agent completes successfully); standalone via `adi_s render <run_dir>`. Both code paths invoke the same pure function. | Convenience. No special-casing in runner. |
@@ -1244,8 +1248,8 @@ outputs/
 
 #### Implications Locked by This Decision
 
-- **The run dir is the complete artifact for the Lovable handoff.** Mark can hand `outputs/elena-voss/run_<id>/` to Lovable as a single folder; everything Lovable needs is there.
-- **FR32 (visual direction override) is satisfied with no AI re-runs.** A new `renders/<render_id>/` subdir is created in seconds; original render preserved. Mark can iterate on visual direction cheaply.
+- **The run dir is the complete artifact for the Lovable handoff.** Adi can hand `outputs/elena-voss/run_<id>/` to Lovable as a single folder; everything Lovable needs is there.
+- **FR32 (visual direction override) is satisfied with no AI re-runs.** A new `renders/<render_id>/` subdir is created in seconds; original render preserved. Adi can iterate on visual direction cheaply.
 - **Reference imagery flow is auditable end-to-end.** Search query → candidates → confidence ranking → selection → download → embed in prompt → citation in markdown → file in `lovable_references/`. Every link is traceable.
 - **Imagery discovery is a Research-Agent concern, not a Render-step concern.** Render is downstream — it consumes whatever Research produced. This means if you want to change the discovery strategy (different search queries, different image-type categories), you change Research's prompt template — render code stays put.
 - **The Decision 1.1 amendment for `tools` is forward-compatible.** Future agents can opt into other tools (file_search, code_interpreter) by just setting the `tools` field. No further runner changes.
@@ -1264,7 +1268,7 @@ outputs/
 
 #### Author Confirmations & Pending Reviews
 
-**Confirmed by Mark (locked):**
+**Confirmed by Adi (locked):**
 
 - Render is a pure-function step that runs both inline (after Executor) and standalone (`adi_s render`).
 - Three artifacts produced: `preview.html`, `lovable_prompt.md`, `lovable_references/`.
@@ -1277,24 +1281,24 @@ outputs/
 **Pending — must complete before MS1 Story 1 (implementation start):**
 
 - **Verify OpenAI Responses API tool-call shape for our Node SDK version.** Decision 5 sub-decision #4 assumes `tools: [{ type: 'web_search' }]` works as a built-in tool with `client.responses.parse(...)` returning structured output in `rsp.output_parsed` after web_search internally completes. This is consistent with May 2026 documentation but should be smoke-tested against the SDK before the Research Agent prompt is built. Owner: implementer of Story 2 (Research Agent).
-- **`preview.html` design pass.** The minimal premium-gallery aesthetic in sub-decision #9 is a directional spec, not a finalized design. Mark + UX Designer should review the first generated `preview.html` against a real artist's data and iterate on typography/spacing/color before MS1 closeout. Owner: Mark + UX Designer (Sally), during Story 5 or 6.
-- **Lovable prompt structure validation.** The Markdown structure in sub-decision #8 is a starting point. Mark should hand the first generated `lovable_prompt.md` (with all 3 reference images) to an actual Lovable session and confirm Lovable produces a usable site from it. If not, the prompt structure needs revision (and possibly a new sub-decision). Owner: Mark, during Story 6 or 7.
+- **`preview.html` design pass.** The minimal premium-gallery aesthetic in sub-decision #9 is a directional spec, not a finalized design. Adi + UX Designer should review the first generated `preview.html` against a real artist's data and iterate on typography/spacing/color before MS1 closeout. Owner: Adi + UX Designer (Sally), during Story 5 or 6.
+- **Lovable prompt structure validation.** The Adidown structure in sub-decision #8 is a starting point. Adi should hand the first generated `lovable_prompt.md` (with all 3 reference images) to an actual Lovable session and confirm Lovable produces a usable site from it. If not, the prompt structure needs revision (and possibly a new sub-decision). Owner: Adi, during Story 6 or 7.
 
 ### Decision 4: Logging + Error Taxonomy + Exit Codes
 
 **Decision:** No external logging library. A thin `Logger` class in `src/logging/logger.ts` writes simultaneously to stdout (live progress) and to the active run dir's `run_log.md` (audit trail). Errors are classified by **source-typed exception classes** already established across Decisions 1.x / 2 / 3 / 5; the CLI's top-level catch maps each to one of four PRD-defined exit codes. QA-blocked is **not an exception** — it's the QA Agent's structured output `status: 'blocked'` and is mapped to exit code `2` at the orchestrator level.
 
-This was chosen over (a) `pino` (rejected: JSON-first design fights against the human-readable Markdown audit trail Mark reads), (b) `winston` (rejected: mature but heavyweight for our 2-sink case), and (c) plain `console.log` everywhere (rejected: no centralized secret-redaction or `run_log.md` mirroring). The custom `Logger` is ~50 LOC and avoids one more dependency.
+This was chosen over (a) `pino` (rejected: JSON-first design fights against the human-readable Adidown audit trail Adi reads), (b) `winston` (rejected: mature but heavyweight for our 2-sink case), and (c) plain `console.log` everywhere (rejected: no centralized secret-redaction or `run_log.md` mirroring). The custom `Logger` is ~50 LOC and avoids one more dependency.
 
 #### Locked Sub-Decisions
 
 | # | Decision | Rationale |
 |---|---|---|
 | 1 | **No logging library.** Custom `Logger` class with `info/warn/error/debug` methods writes to BOTH stdout AND the active run dir's `run_log.md` (when a run dir is active). | Two sinks, both human-readable. JSON sinks (pino's strength) are not used by this single-user CLI. |
-| 2 | **`run_log.md` line format:** Markdown bullet list, one line per event: `- HH:MM:SS [LEVEL] [stage] message (key=value, key=value)` where `stage ∈ {validate, research, content, qa, executor, render, push, cli}`. Optional structured key-value pairs after the message for searchable context (model name, file path, candidate URL, etc.). | Human-scannable; greppable by stage; renders cleanly in Markdown viewers. Aligns with the rest of the run dir's Markdown-friendly artifacts. |
+| 2 | **`run_log.md` line format:** Adidown bullet list, one line per event: `- HH:MM:SS [LEVEL] [stage] message (key=value, key=value)` where `stage ∈ {validate, research, content, qa, executor, render, push, cli}`. Optional structured key-value pairs after the message for searchable context (model name, file path, candidate URL, etc.). | Human-scannable; greppable by stage; renders cleanly in Adidown viewers. Aligns with the rest of the run dir's Adidown-friendly artifacts. |
 | 3 | **Stdout format:** Same content as `run_log.md` line, prefixed with current `stage` for live progress. Color hints via ANSI when `process.stdout.isTTY` (else plain). | TTY users get readable progress; CI/non-TTY users get clean text. |
 | 4 | **Secret redaction:** `Logger` accepts a `redactionList: string[]` at construction (populated from loaded `.env` values: `SHOPIFY_ADMIN_API_TOKEN`, `OPENAI_API_KEY`, `SHOPIFY_API_SECRET`). Every message is scanned for those substrings and replaced with `[REDACTED]` before writing to either sink. Threshold: only values ≥8 characters are redacted (avoids false positives on short test values). | Defense-in-depth: an accidentally-logged token never reaches `run_log.md` (committable artifact) or stdout (screenshot-able). |
-| 5 | **Run-dir activation:** `Logger.attachRunDir(path)` switches the file sink to that dir's `run_log.md`. Called by the runner immediately after `outputs/<artist>/<run_id>/` is created (per Decision 1.3). Logs written before activation go to stdout only. | Pre-run-dir logs (CLI parsing, config loading) have nowhere to persist; that's fine — they appear on stdout and are typically Mark's terminal scrollback. |
+| 5 | **Run-dir activation:** `Logger.attachRunDir(path)` switches the file sink to that dir's `run_log.md`. Called by the runner immediately after `outputs/<artist>/<run_id>/` is created (per Decision 1.3). Logs written before activation go to stdout only. | Pre-run-dir logs (CLI parsing, config loading) have nowhere to persist; that's fine — they appear on stdout and are typically Adi's terminal scrollback. |
 | 6 | **No log levels filtering in MS1.** All `info/warn/error` lines write to both sinks. `debug` writes to stdout only when `ADI_S_DEBUG=1` env var is set; never written to `run_log.md`. | One level config = simpler. `debug` reserved for chatty implementer-only output (raw OpenAI request/response). |
 | 7 | **Error taxonomy → exit code mapping.** All exception classes are already defined in prior decisions; this decision codifies the mapping at the CLI's top-level catch (see table below). | Single point of mapping = no per-module guessing. |
 | 8 | **Top-level catch implementation:** `src/cli/main.ts` wraps the dispatched command in a try/catch; on catch, calls `mapErrorToExitCode(error)`, logs the failure summary, and `process.exit(code)`. Unknown errors (any non-tagged `Error`) map to exit `1` and log a stack trace. | One place to reason about exit semantics. Coverage gap (unknown error → exit 1) is intentional and visible. |
@@ -1383,23 +1387,23 @@ export class Logger {
 
 #### Implications Locked
 
-- **`run_log.md` is the single source of truth for "what happened in this run."** Greppable, Markdown-safe, timestamped, secret-free. Mark can paste it into a bug report or hand it to a future implementer agent.
+- **`run_log.md` is the single source of truth for "what happened in this run."** Greppable, Adidown-safe, timestamped, secret-free. Adi can paste it into a bug report or hand it to a future implementer agent.
 - **No exit-code ambiguity.** Every exception class in the codebase has a documented mapping. New exception classes added later must explicitly extend the table or fall through to `1` (the safe default).
 - **Secret redaction happens once, at the log-emission seam.** Module code can `logger.error('shopify', 'Auth failed', { token: env.TOKEN })` without thinking — the logger erases it before either sink sees it.
 - **Stage taxonomy aligns with run-dir artifact naming.** `[research]` → `research_report.json`, `[content]` → `content_package.json`, etc. One mental model.
 
 #### Author Confirmations & Pending Reviews
 
-**Confirmed by Mark (locked):**
+**Confirmed by Adi (locked):**
 
 - No logging library; ~50 LOC `Logger` class as described.
-- `run_log.md` line format = Markdown bullet list with timestamp / level / stage / message / optional key=value pairs.
+- `run_log.md` line format = Adidown bullet list with timestamp / level / stage / message / optional key=value pairs.
 - Exit codes 0/1/2/3 per PRD; mapping table above is the definitive source.
 - Secret redaction sourced from loaded `.env` values, ≥8 chars to avoid false positives.
 
 **Pending — must complete before Story 1:**
 
-- **Confirm `redactionList` minimum-length threshold (8 chars).** Catches API tokens (32+ chars) and most secrets. Acceptable for Mark's actual `.env` values? Owner: Mark, before Story 1.
+- **Confirm `redactionList` minimum-length threshold (8 chars).** Catches API tokens (32+ chars) and most secrets. Acceptable for Adi's actual `.env` values? Owner: Adi, before Story 1.
 - **`debug` level scope.** MS1 use is narrow (raw OpenAI request/response). Implementer may want broader use; revisit if so. Owner: implementer of Story 2 (Research Agent).
 
 ## Implementation Patterns (Step 5 — Consolidated, Not Re-Specified)
@@ -1609,7 +1613,7 @@ Cross-check of the architecture's coverage against the PRD's 52 FRs and key NFRs
 | **Workflow Orchestration** | | |
 | FR48 | Sequential agent execution (R→C→Q→E) | Decision 1.1 (runner orchestrates); Decision 1.3 (filesystem chain) |
 | FR49 | Halt + report when agent cannot proceed | Decision 1.1 #10 (`AgentError`); Decision 4 (exit code mapping) |
-| FR50 | Mark can provide guidance and retry a failed agent step | **Partial coverage — see Gap #2 below** |
+| FR50 | Adi can provide guidance and retry a failed agent step | **Partial coverage — see Gap #2 below** |
 | FR51 | Persist intermediate outputs at each agent stage | Decision 1.3 (filesystem-as-contract; every stage's output written before next runs) |
 | FR52 | Per-product purchase mode through entire pipeline | Decision 1.2 (per-product field at every schema layer); Decision 2 (encoding); cross-cutting |
 
@@ -1662,7 +1666,7 @@ Owner: implementer of CLI (Story 1) or final-summary story (Story 7). Implementa
 
 **Gap #2 — FR50 Per-Step Retry (partial coverage):**
 
-The architecture supports re-running the full pipeline (`adi_s run` again on the same input dir creates a new run dir; the previous one is preserved). It does NOT support "Mark adjusts the brand rules / artist notes / prompt and retries only the Content step against the existing Research output." Currently the only ways to "retry":
+The architecture supports re-running the full pipeline (`adi_s run` again on the same input dir creates a new run dir; the previous one is preserved). It does NOT support "Adi adjusts the brand rules / artist notes / prompt and retries only the Content step against the existing Research output." Currently the only ways to "retry":
 
 1. Re-run from scratch (re-spends Research tokens).
 2. Manually invoke a single agent via `node` REPL or test fixtures (not a user-facing path).
@@ -1671,12 +1675,12 @@ The architecture supports re-running the full pipeline (`adi_s run` again on the
 
 Two viable paths:
 
-- **Option A (defer to MS1b):** Document FR50 as "satisfied at coarse granularity (whole-run retry preserves prior runs); per-step retry is MS1b." Acceptable because MS1's value prop is end-to-end automation, not iterative refinement of mid-pipeline outputs. Mark's typical workflow is "first run is good enough" — when it isn't, he tweaks input + re-runs. Token cost of one Research re-run is small.
-- **Option B (small amendment now):** Add `adi_s run <input-dir> --resume-from <step>` flag that reads existing run dir's earlier-stage outputs and re-invokes from `<step>` onward. New run dir is still created (append-only). Implementation: ~60 LOC in `src/cli/commands/run.ts`; relies on existing schemas and runner. Worth it IF Mark expects to iterate frequently in MS1.
+- **Option A (defer to MS1b):** Document FR50 as "satisfied at coarse granularity (whole-run retry preserves prior runs); per-step retry is MS1b." Acceptable because MS1's value prop is end-to-end automation, not iterative refinement of mid-pipeline outputs. Adi's typical workflow is "first run is good enough" — when it isn't, he tweaks input + re-runs. Token cost of one Research re-run is small.
+- **Option B (small amendment now):** Add `adi_s run <input-dir> --resume-from <step>` flag that reads existing run dir's earlier-stage outputs and re-invokes from `<step>` onward. New run dir is still created (append-only). Implementation: ~60 LOC in `src/cli/commands/run.ts`; relies on existing schemas and runner. Worth it IF Adi expects to iterate frequently in MS1.
 
 Either resolution is fine — the gap is documented; we just need to declare which path.
 
-**Open questions for Mark to resolve before MS1 Story 1:**
+**Open questions for Adi to resolve before MS1 Story 1:**
 
 - **FR45 resolution:** Lock the `renderFinalSummary()` shape now (with the format above as a starting point), or treat as Story-7 implementation detail?
 - **FR50 resolution:** Option A (defer) or Option B (`--resume-from` flag) for MS1?
@@ -1695,13 +1699,13 @@ Architecture workflow complete. All 8 architectural decisions locked. 51 of 52 F
 
 **Recommended pre-implementation actions (collected from across all decisions):**
 
-1. **Mark — Shopify custom app registration** (Decision 2) — register at `partners.shopify.com`, install on store, copy credentials to `.env`.
-2. **Mark — confirm existing-products policy** (Decision 2) — store empty OR backfill `adi_s.product_slug` metafields manually before first push.
-3. **Mark — draft initial `config/brand-rules.yaml`** (Decision 3) — refine voice/claims based on actual Guzmmelier brand voice.
-4. **Mark — resolve FR45 + FR50** (this Step 7) — choose resolution path for final review summary and per-step retry.
+1. **Adi — Shopify custom app registration** (Decision 2) — register at `partners.shopify.com`, install on store, copy credentials to `.env`.
+2. **Adi — confirm existing-products policy** (Decision 2) — store empty OR backfill `adi_s.product_slug` metafields manually before first push.
+3. **Adi — draft initial `config/brand-rules.yaml`** (Decision 3) — refine voice/claims based on actual Guzmmelier brand voice.
+4. **Adi — resolve FR45 + FR50** (this Step 7) — choose resolution path for final review summary and per-step retry.
 5. **Implementer — verify OpenAI Responses API tool-call shape** (Decision 5) — smoke-test `tools: [{ type: 'web_search' }]` with structured output before Story 2.
-6. **Mark + UX (Sally) — `preview.html` design pass** (Decision 5) — review against real artist data during Story 5/6.
-7. **Mark — Lovable prompt structure validation** (Decision 5) — first generated prompt fed to actual Lovable session, iterate if needed.
+6. **Adi + UX (Sally) — `preview.html` design pass** (Decision 5) — review against real artist data during Story 5/6.
+7. **Adi — Lovable prompt structure validation** (Decision 5) — first generated prompt fed to actual Lovable session, iterate if needed.
 
 All other decisions are fully locked and require no further confirmation.
 
@@ -1711,7 +1715,7 @@ All other decisions are fully locked and require no further confirmation.
 
 **Date:** 2026-05-14  
 **Status:** Locked  
-**Requested by:** Mark
+**Requested by:** Adi
 
 ### Decision
 
@@ -1789,7 +1793,7 @@ groupingSuggestions: z.array(z.object({
 })).optional()
 ```
 
-These appear in the CLI review summary as informational hints. They never auto-set the `group` field. Mark controls grouping exclusively through `product.yaml`.
+These appear in the CLI review summary as informational hints. They never auto-set the `group` field. Adi controls grouping exclusively through `product.yaml`.
 
 ### Shopify / Theme Layer
 

@@ -1,7 +1,57 @@
 # adi_s — User Guide
 
-**Audience:** Mark (the founder/operator).
-**Status:** Reflects the locked architecture decisions as of 2026-05-07. The system is not yet implemented; this guide describes how it WILL work when MS1 ships. Sections marked _(TBD)_ depend on architecture decisions still in progress.
+**Audience:** Adi (the founder/operator).  
+**Updated:** 2026-06-15 (Lovable workflow removed — see `docs/platform-architecture.md`).
+
+---
+
+## Start here
+
+| I want to… | Read |
+|------------|------|
+| Understand the whole system (history, architecture) | **`docs/platform-architecture.md`** |
+| Set up Cloudflare hosting | `docs/cloudflare-migration.md` |
+| Test site before going live | `docs/staging-site.md` |
+| Run adi_s commands | This guide (below) |
+
+---
+
+## Quick status check
+
+Run this anytime — **no AI tokens**, takes a few seconds:
+
+```
+adi_s doctor
+```
+
+You get **GREEN / YELLOW / RED** plus plain messages (Shopify connection, draft vs active products, last run, what to do next).
+
+---
+
+## Go live checklist (Epic 10 — Cloudflare Pages)
+
+**Done:** collections reorganized, 22 active products, Storefront API wired, series 22/10/9/3, routes `/artists/` + `/works/`, image-first homepage, site in GitHub (`adistein7-droid/guzmmelier`).
+
+**Your steps now:**
+
+1. **Cloudflare Pages** — follow `docs/cloudflare-migration.md` (~30–45 min)
+2. **Connect GitHub** repo `adistein7-droid/guzmmelier` → build command `npm run build`, output `dist`
+3. **Env vars** in Cloudflare: `VITE_SHOPIFY_STORE_DOMAIN`, `VITE_SHOPIFY_STOREFRONT_TOKEN`, `NODE_VERSION=20`
+4. **Staging:** enable preview deploys; `staging` branch → `staging.guzmmelier.com`; set `VITE_APP_ENV=staging` on preview
+5. **Production:** `main` branch → `guzmmelier.com`
+6. **Verify** — homepage, `/artists/itzik-mevorah`, inquire flow, SSL
+7. **Cancel** Hostinger web hosting (if still active)
+8. **`adi_s doctor`** — Shopify side should stay GREEN/YELLOW
+
+**Site code changes:** edit in Cursor on `guzmmelier-site` → push `staging` → review → merge to `main`. See `docs/staging-site.md`.
+
+**Shopify-only changes** (products, homepage mix): `adi_s push` / curation scripts — **no redeploy**.
+
+**Storefront smoke test** (optional, from adi_s repo):
+```bash
+# Add SHOPIFY_STOREFRONT_ACCESS_TOKEN to adi_s .env first
+node --env-file=.env scripts/storefront-smoke-test.mjs
+```
 
 ---
 
@@ -10,8 +60,11 @@
 You drop a new artist into an input folder (name, social links, products, images, optional notes). You run one command. A few minutes later you have:
 
 - A **Shopify draft for every product** with title, description, vendor, type, tags, images, price/contact-mode, metafields, and collection assignment — ready to review and publish.
-- A **page preview** (HTML file you can open) showing the artist section as it will look on the live site.
-- A **Lovable-ready prompt** you paste into Lovable's chat to produce the actual page.
+- A **UX/UI presentation brief** (`presentation-brief.md`) — paste into Cursor on `guzmmelier-site` to implement the artist page layout on `staging`
+- A **page preview** (`preview.html` — open in your browser before push)
+- After push + publish in Shopify, generic artist pages appear automatically; **series or branded layouts** need the presentation brief implemented in site code
+
+> **Site origin:** The React base was scaffolded in Lovable once, exported to Git to cut costs. Site layout changes are commits on `guzmmelier-site`, not Lovable prompts.
 
 You review, tweak the few things you want to change, and publish. **Total manual effort: ~15 minutes per artist instead of hours.**
 
@@ -19,9 +72,22 @@ You operate as the **approver**, not the assembler.
 
 ---
 
-## The three commands
+## The commands you use
 
-You only ever use three commands:
+| Command | What it does | Tokens? |
+|---------|----------------|---------|
+| `adi_s doctor` | Health check — start here if unsure | No |
+| `adi_s validate <input-dir>` | Check input folder before a run | No |
+| `adi_s run <input-dir>` | Full AI pipeline → local outputs only | Yes |
+| `adi_s push <run-dir>` | Create/update Shopify drafts | No |
+| `adi_s enhance [--collection X] [--apply]` | Polish existing Shopify listings | Yes (preview); apply writes Shopify |
+| `npm run site:publish` | **Shopify curation + assets + local build check** — use `--skip-deploy`; deploy via Cloudflare (`git push`) | No |
+| `adi_s jun brief` | **Jun daily brief** — orders, catalog, approval queue (no auto-actions) | No |
+| `adi_s jun faq "…"` | FAQ answer suggest from knowledge base | No |
+| `node --env-file=.env --import tsx scripts/set-homepage-curation.mjs --apply` | Homepage hero + mixed series grid only | No |
+| `adi_s render <run-dir>` | Regenerate `preview.html` only | No |
+
+### Legacy section — three core commands
 
 ### 1. `adi_s validate <input_dir>`
 
@@ -53,12 +119,13 @@ adi_s run ./artists/elena-voss/
 [adi_s] Validating input... ✓
 [adi_s] Research Agent: running...
 [adi_s] Research Agent: complete ✓
+[adi_s] Presentation Agent: running...
+[adi_s] Presentation Agent: complete ✓ (series tier)
 [adi_s] Content Agent: running...
 [adi_s] Content Agent: complete ✓
 [adi_s] QA Agent: checking...
 [adi_s] QA Agent: pass ✓ (1 warning)
 [adi_s] Generating preview... ✓
-[adi_s] Generating Lovable prompt... ✓
 [adi_s] Run complete. Outputs saved to ./outputs/elena-voss/run_20260507_175400_a3f1/
 ```
 
@@ -135,26 +202,28 @@ outputs/elena-voss/run_20260507_175400_a3f1/
   research_report.json    # what the Research Agent found
   content_package.json    # all the generated copy
   qa_report.json          # what QA checked and any issues found
+  presentation_brief.json # UX/UI spec for guzmmelier-site (structured)
+  presentation-brief.md     # PASTE THIS into Cursor on guzmmelier-site staging
   shopify_payloads.json   # the exact Shopify draft data (used by push)
-  preview.html            # OPEN THIS in your browser to see the page preview
-  lovable_prompt.md       # COPY THIS into Lovable's chat to generate the page
+  preview.html            # OPEN THIS in your browser to review before push
   run_log.md              # human-readable timeline of the run
 ```
 
-**For day-to-day use, you only need to open three of these:**
+**For day-to-day use, open:**
 
-1. **`preview.html`** — double-click to open in your browser. See the page direction.
-2. **`lovable_prompt.md`** — copy the contents, paste into Lovable, generate the page.
+1. **`presentation-brief.md`** — paste into Cursor on `guzmmelier-site` (`staging`) for layout work.
+2. **`preview.html`** — double-click in your browser. Review copy direction.
 3. **`qa_report.json`** — only if QA flagged warnings or blocked the run.
 
 The rest are intermediate artifacts the system needs but you usually won't read.
 
 ### After a successful run
 
-1. Open `preview.html`. Approve the visual direction (or override — see [Visual direction override](#visual-direction-override)).
-2. Run `adi_s push <run-dir>` to create the Shopify drafts.
-3. Open Shopify, review the drafts, tweak any details, publish.
-4. Paste `lovable_prompt.md` into Lovable, review the generated page, publish.
+1. Open `presentation-brief.md` — implement site layout on `guzmmelier-site` `staging` (or defer if generic template is enough for launch).
+2. Open `preview.html`. Approve the content direction.
+3. Run `adi_s push <run-dir>` to create the Shopify drafts.
+4. Publish products/collections to **Guzmmelier Headless** (see `scripts/publish-artist-headless.mjs`).
+5. Review on **staging.guzmmelier.com** — merge site code to `main` when approved.
 
 ---
 
@@ -203,6 +272,10 @@ The CLI tells you which products were created and which failed:
 
 Everything that completed is still on disk. The `manifest.json` shows where it stopped. Just start a fresh `run` — old runs stay around for inspection.
 
+### Retrying after a failure (re-run, don't resume)
+
+There is **no per-step resume** (`--resume-from`). By design, retrying = **re-running the whole pipeline**: `adi_s run` is fast and inexpensive, run directories are append-only, and a re-run never modifies or corrupts a prior run's artifacts. If a step fails (QA blocked, sparse data, transient API error), add any extra context to your input and run `adi_s run` again — you get a fresh, clean run directory each time. (Decision AR35: per-step retry deferred; whole-run re-run is the supported path.)
+
 ### Sparse artist data
 
 If the artist has minimal online presence (new artist, IG-only), the Research Agent will flag low confidence:
@@ -236,7 +309,7 @@ This means:
 
 After a run, if you don't like the page direction the Research Agent recommended, you can override it without re-running the whole pipeline.
 
-_(Exact mechanism — flag, file, or interactive — is decided in Decision 5. The architecture guarantees: only `preview.html` and `lovable_prompt.md` regenerate. Research, Content, QA, and Shopify payloads are unchanged. No AI tokens spent.)_
+_(Exact mechanism — flag, file, or interactive — is decided in Decision 5. The architecture guarantees: only `preview.html` regenerates. Research, Content, QA, and Shopify payloads are unchanged. No AI tokens spent.)_
 
 ---
 

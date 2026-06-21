@@ -2,8 +2,9 @@
 title: "Product Brief: adi_s"
 status: "final"
 created: "2026-05-05"
-updated: "2026-05-05"
+updated: "2026-06-11"
 inputs: [user brain dump, competitive landscape research, review panel synthesis]
+correct_course: "2026-06-11 — headless Shopify site model; enhance agent; MS1 done / MS1b live site / MS2 autonomy phased"
 ---
 
 # Product Brief: adi_s
@@ -12,7 +13,7 @@ inputs: [user brain dump, competitive landscape research, review panel synthesis
 
 adi_s is an AI-powered artist onboarding workflow for The Guzmmelier — a premium digital art gallery and e-commerce brand. It replaces the current manual, multi-hour process of researching artists, writing stories, creating product listings, and building website sections with a single structured workflow powered by four specialized AI agents.
 
-The founder provides only an artist name, social media links, and product images/info. The system researches, writes, quality-checks, and executes — delivering Shopify draft products and a visual preview of the artist page section, ready for human approval. The founder's only manual step is pasting a pre-written prompt into Lovable's AI chat to create the page, then publishing.
+The founder provides only an artist name, social media links, and product images/info. The system researches, writes, quality-checks, and executes — delivering Shopify draft products and a visual preview of the artist page section, ready for human approval. The founder's only manual step for **new artists** is review and publish in Shopify. The **public site** reads live from Shopify (Storefront API) after a one-time Lovable build and Hostinger deploy — not a new Lovable prompt per artist.
 
 This is not a content generator. It's an execution engine with quality enforcement — one that researches, writes, blocks its own output when quality is insufficient, and delivers visible results rather than text documents.
 
@@ -82,7 +83,7 @@ Most AI tools for e-commerce stop at content generation — they hand you text a
 
 ## Who This Serves
 
-**Primary user:** Mark — founder and sole operator of The Guzmmelier. Manages artist relationships, brand direction, partnerships, and creative vision. Currently also does all operational execution. Wants to shift from doing everything to approving everything — operating as a creative director reviewing comps, not a copywriter editing drafts.
+**Primary user:** Adi — founder and sole operator of The Guzmmelier. Manages artist relationships, brand direction, partnerships, and creative vision. Currently also does all operational execution. Wants to shift from doing everything to approving everything — operating as a creative director reviewing comps, not a copywriter editing drafts.
 
 **End beneficiary:** Art collectors and buyers visiting The Guzmmelier — they receive a premium, story-rich experience for every artist, consistently, regardless of how many artists are onboarded.
 

@@ -166,7 +166,7 @@ Exit codes: `0` success, `3` push failure.
 
 ### `adi_s render <run-dir>`
 
-Regenerates `preview.html` and `lovable_prompt.md` from a completed run without
+Regenerates `preview.html` from a completed run without
 re-running AI agents. Output is saved to a sibling `renders/<render_id>/` subdir.
 
 ```bash

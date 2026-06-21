@@ -95,7 +95,7 @@
 
 **Status:** Not applicable in traditional sense — CLI tool.
 
-UX requirements are effectively captured in the PRD's CLI Output Behavior section (progress lines, exit codes, error messages). No separate UX document required unless Mark wants to define the visual preview template or Lovable prompt structure in detail.
+UX requirements are effectively captured in the PRD's CLI Output Behavior section (progress lines, exit codes, error messages). No separate UX document required unless Adi wants to define the visual preview template or Lovable prompt structure in detail.
 
 ## Readiness Verdict
 
