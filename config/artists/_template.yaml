@@ -1,0 +1,52 @@
+# Copy to config/artists/<handle>.yaml — canonical catalog contract for adi_s + site.
+# Playbook: docs/artist-onboarding-playbook.md
+
+handle: artist-handle          # Shopify root collection handle (kebab-case)
+displayName: Artist Name
+
+tags:
+  artist: "artist:artist-handle"   # machine tag for filtering
+  display: Artist Name             # human tag on every product
+  gallery: Guzmmelier
+
+# Omit `series` for flat-catalog artists (Tier A).
+series:
+  - key: series-key              # slug segment + metafield value (lowercase)
+    handle: artist-handle-series # Shopify collection handle
+    label: SERIES                # UI label (Store pills, cards)
+    tag: "series:series-key"     # machine tag
+    tagLabel: Series series      # human-readable tag
+
+# Regex on adi_s.product_slug to infer series (first capture group = series.key)
+slugSeriesPattern: '^\d+-(series-key|other-key)-'
+
+commerce:
+  currency: ILS
+  defaultPrice: "0.00"           # set before push or via fix script
+  purchaseMode: priced           # priced | contact_for_price
+
+images:
+  maxWidth: 2400                 # Shopify fails on ~10k px wide originals
+  jpegQuality: 85
+
+site:
+  tier: B                        # A=generic, B=series tabs, C=bespoke page
+  component: ArtistDetailSeries  # or ArtistDetailGeneric / ArtistDetailArtistName
+  eyebrow: Medium · Practice
+  inGalleryArtists: true         # GALLERY_ARTIST_HANDLES in guzmmelier-site
+  inStoreCatalog: true           # STORE_CATALOG row in guzmmelier-site
+  homepageBand: false            # optional homepage artist band
+
+shopify:
+  inputsDir: inputs/artist-handle
+  publishChannels:
+    - headless
+    - online_store              # required for current Storefront token
+    - lovable
+
+# Checklist printed by onboard-artist.mjs (site repo paths)
+siteChecklist:
+  - guzmmelier-site/src/lib/shopify/constants.ts — COLLECTION_HANDLES + STORE_CATALOG
+  - guzmmelier-site/src/pages/ArtistDetail.tsx — route bespoke page if tier C
+  - guzmmelier-site/src/pages/Store.tsx — auto from STORE_CATALOG
+  - config/design-system.yaml — referencePages entry if tier C

@@ -1,0 +1,103 @@
+{
+  "meta": {
+    "designSystemVersion": "1",
+    "confidence": "high",
+    "executiveSummary": "Gil Ezra warrants a Series-tier page (Tier B): four distinct clay series with horizontal and upright sculptures. Use series tabs on a gallery-neutral base, ArtworkImage with object-contain throughout, and inquire-heavy commerce UX."
+  },
+  "templateRecommendation": {
+    "tier": "series",
+    "reactComponent": "ArtistDetailSeries",
+    "requiresBespokeImplementation": true,
+    "rationale": "Four named series (SHE, SOLO, INTIMACY, THOUGHTS) with 3 works each justify tabbed navigation. Generic flat grid under-represents the catalog structure already in Shopify collections.",
+    "flagshipComparable": "/artists/itzik-mevorah"
+  },
+  "layoutArchitecture": {
+    "heroPattern": "split-editorial",
+    "heroImageSource": "flagship-work",
+    "sectionSequence": ["hero", "about", "series-tabs", "collection-grid", "closing-cta"],
+    "scrollBehavior": "static",
+    "spacingDensity": "spacious"
+  },
+  "collectionPresentation": {
+    "mode": "series-tabs",
+    "seriesGroups": [
+      { "groupSlug": "she", "displayLabel": "SHE", "accentTreatment": "subtle-accent-bar", "sortOrder": 0, "productCount": 3 },
+      { "groupSlug": "solo", "displayLabel": "SOLO", "accentTreatment": "subtle-accent-bar", "sortOrder": 1, "productCount": 3 },
+      { "groupSlug": "intimacy", "displayLabel": "INTIMACY", "accentTreatment": "subtle-accent-bar", "sortOrder": 2, "productCount": 3 },
+      { "groupSlug": "thoughts", "displayLabel": "THOUGHTS", "accentTreatment": "subtle-accent-bar", "sortOrder": 3, "productCount": 3 }
+    ],
+    "gridAspect": "4/5",
+    "cardDensity": "spacious",
+    "emptySeriesCopy": "No works in this series are currently available. Please inquire with the gallery."
+  },
+  "imageryRules": {
+    "artworkFit": "contain",
+    "portraitFit": "cover",
+    "dominantOrientation": "mixed",
+    "orientationNotes": "Several horizontal reclining forms (e.g. SHE 022) must not be cropped — enforce ArtworkImage on all collection cards.",
+    "useArtworkImageComponent": true
+  },
+  "colorAndMood": {
+    "paletteMode": "gallery-neutral",
+    "accentColors": [
+      { "name": "Warm clay", "value": "#C4A882", "usage": "Optional subtle series label accent only — not page-wide" }
+    ],
+    "moodKeywords": ["tactile", "intimate", "material", "considered"],
+    "avoidPatterns": ["Neo-Pop palette", "object-cover on sculptures", "marketplace grid density"]
+  },
+  "commerceUX": {
+    "primaryMode": "inquire-heavy",
+    "pricedCount": 0,
+    "inquireCount": 12,
+    "ctaPrimary": "Inquire About This Piece",
+    "ctaSecondary": null,
+    "priceDisplayRule": "Show 'Price upon request' for all works; no Add to Cart until prices provided",
+    "inquireMailtoSubject": "Gil Ezra Collection"
+  },
+  "editorialEnhancements": {
+    "recommendedEyebrow": "Contemporary Sculpture",
+    "pullQuoteRecommended": false,
+    "pullQuoteSource": null,
+    "aboutSectionSource": "shopify-description"
+  },
+  "referenceInspiration": {
+    "guzmmelierAnchors": ["/artists/itzik-mevorah", "/store"],
+    "comparableGalleries": [
+      {
+        "name": "Hauser & Wirth",
+        "url": "https://www.hauserwirth.com",
+        "whatToBorrow": "Editorial pacing between hero and grid; generous margins",
+        "whatToAvoid": "Institutional scale navigation — Guzmmelier stays intimate"
+      }
+    ],
+    "designLanguageNotes": "Warm clay and off-white mood from research palette; studio imagery supports material-forward hero if portrait unavailable."
+  },
+  "implementationHandoff": {
+    "cursorBrief": "Implement **ArtistDetailSeries** for `gil-ezra` on `staging`: add series tabs for SHE, SOLO, INTIMACY, THOUGHTS (handles `gil-ezra-she`, etc.), reuse gallery-neutral tokens, route all artwork cards through `ArtworkImage` with `aspect-[4/5]`, keep inquire-only CTAs. Mirror Itzik tab UX without Mevorah colors. Verify horizontal piece SHE 022 on mobile.",
+    "componentsToCreateOrExtend": [
+      "ArtistDetailSeries.tsx (new)",
+      "ArtistDetail.tsx router — branch gil-ezra to series template",
+      "ArtworkImage on any remaining object-cover cards"
+    ],
+    "metafieldsToVerify": ["adi_s.is_artist", "adi_s.short_bio", "adi_s.contact_for_price"],
+    "stagingChecklist": [
+      "Load /artists/gil-ezra — four tabs with correct counts",
+      "SHE 022 horizontal sculpture fully visible (no crop)",
+      "All cards show Price upon request + Inquire",
+      "Closing CTA opens inquire mailto with Gil Ezra Collection subject",
+      "Mobile: tab scroll and grid readable",
+      "Portrait hero fallback if no collection_image"
+    ],
+    "estimatedEffort": "moderate"
+  },
+  "risks": [
+    {
+      "risk": "Horizontal works cropped if object-cover regresses",
+      "mitigation": "Mandate ArtworkImage on series grid; add staging visual check for SHE 022"
+    },
+    {
+      "risk": "Empty tab if series collection out of sync",
+      "mitigation": "Verify Shopify collection membership matches product group slugs before deploy"
+    }
+  ]
+}

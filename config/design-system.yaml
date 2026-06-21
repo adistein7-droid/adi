@@ -1,0 +1,105 @@
+# Guzmmelier Design System — structured contract for Presentation Agent
+# Canonical prose: guzmmelier-site/docs/design-system.md
+# BMAD UX methodology: visual foundation → patterns → implementation handoff
+
+version: "1"
+
+galleryIdentity:
+  name: Guzmmelier
+  positioning: Curated contemporary art gallery — collector-first, material-honest, editorial pacing
+  emotionalTargets:
+    - considered
+    - material
+    - confident
+    - invitation-not-pressure
+  antiPatterns:
+    - marketplace urgency
+    - cropped sculptures for layout
+    - generic art-marketplace UI
+    - neon gradients or cramped grids
+
+templates:
+  standard:
+    component: ArtistDetailGeneric
+    tier: A
+    when: New artist, flat catalog, or single series without distinct visual worlds
+  series:
+    component: ArtistDetailSeries
+    tier: B
+    when: Two or more named series with distinct bodies of work (tabs or filters)
+  branded:
+    component: ArtistDetailBranded
+    tier: C
+    when: Artist with distinct visual/material identity — bespoke page with scroll reveals, narrative sections, and series story (not palette swatches)
+
+imagery:
+  artworkFit: contain
+  portraitFit: cover
+  artworkComponent: ArtworkImage
+  defaultCardAspect: "4/5"
+  storeCardAspect: "3/4"
+  pdpAspect: square
+  orientationRule: Horizontal and reclining works must use object-contain; never crop to fill
+
+layout:
+  pageShell: min-h-screen bg-background
+  navOffset: pt-32
+  containers:
+    wide: container-wide
+    narrow: container-narrow
+  sectionSpacing: py-20
+  scrollReveal:
+    component: ScrollSection
+    hook: useScrollAnimation
+    pattern: opacity-0 translate-y-8 → visible on intersect; stagger cards with delay ms multiples of 80
+
+typography:
+  eyebrow: "text-xs tracking-[0.25em] uppercase text-muted-foreground"
+  pageTitle: "text-5xl md:text-7xl font-serif"
+  sectionTitle: "text-3xl md:text-5xl font-serif"
+
+commerce:
+  cta:
+    addToCart: Add to Cart
+    inquirePdp: Inquire About This Piece
+    inquireSection: Inquire About a Piece
+    inquireCard: Inquire
+  priceOnRequest: Price upon request
+  soldOutPdp: Sold Out
+  soldCard: Sold
+  inquireMechanism: inquireMailto from lib/inquire.ts
+
+referencePages:
+  - path: /artists/itzik-mevorah
+    tier: C
+    component: ArtistDetail (inline)
+    note: Neo-Pop flagship — hero, bio, story, pull quote, exhibitions, series grid with ScrollSection
+  - path: /artists/gil-ezra
+    tier: C
+    component: ArtistDetailGilEzra
+    note: Clay sculptor — earthy palette as atmosphere (not swatch dots), four-series story cards, verified pull quote, staggered collection grid
+  - path: /store
+    tier: commerce
+    note: Grid density, filter pills, dual CTA on inquire cards
+  - path: /works/:handle
+    tier: pdp
+    note: Sticky rail, COA block, ArtworkImage gallery
+
+brandedTierCriteria:
+  - Distinct material practice or visual world that warrants custom narrative sections
+  - Two or more series with different moods (story cards + tabs, not just filters)
+  - Founder explicitly requests bespoke page OR presentation brief recommends tier C
+  - Implementation uses ScrollSection reveals, pull quotes from verified research, no raw palette JSON as UI
+
+presentationAgent:
+  peerGalleryResearch: true
+  outputArtifacts:
+    - presentation_brief.json
+    - presentation-brief.md
+  pipelinePosition: after research before content
+
+onboarding:
+  playbook: docs/artist-onboarding-playbook.md
+  artistConfig: config/artists/<handle>.yaml
+  postPushScript: scripts/onboard-artist.mjs
+  referenceArtist: gil-ezra

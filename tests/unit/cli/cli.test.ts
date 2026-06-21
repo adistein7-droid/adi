@@ -46,7 +46,7 @@ describe('CLI smoke tests [Story 1.1 AC2]', () => {
   it('render --help shows run-dir and override options', () => {
     const output = runCLI('render --help');
     expect(output).toContain('run-dir');
-    expect(output).toContain('--design-mood');
-    expect(output).toContain('--imagery-source');
+    expect(output).toContain('--input-dir');
+    expect(output).toContain('preview.html');
   });
 });

@@ -19,6 +19,10 @@ import { registerRunCommand } from './commands/run.js';
 import { registerValidateCommand } from './commands/validate.js';
 import { registerPushCommand } from './commands/push.js';
 import { registerRenderCommand } from './commands/render.js';
+import { registerEnhanceCommand } from './commands/enhance.js';
+import { registerDoctorCommand } from './commands/doctor.js';
+import { registerJunCommand } from './commands/jun.js';
+import { registerDashboardCommand } from './commands/dashboard.js';
 
 const version = '0.1.0';
 
@@ -38,5 +42,9 @@ registerRunCommand(program);
 registerValidateCommand(program);
 registerPushCommand(program);
 registerRenderCommand(program);
+registerEnhanceCommand(program);
+registerDoctorCommand(program);
+registerJunCommand(program);
+registerDashboardCommand(program);
 
 program.parse();

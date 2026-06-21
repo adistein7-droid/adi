@@ -1,0 +1,65 @@
+# Gil Ezra — reference implementation (pilot second artist, 2026-06)
+# Playbook: docs/artist-onboarding-playbook.md
+
+handle: gil-ezra
+displayName: Gil Ezra
+
+tags:
+  artist: artist:gil-ezra
+  display: Gil Ezra
+  gallery: Guzmmelier
+
+series:
+  - key: she
+    handle: gil-ezra-she
+    label: SHE
+    tag: series:she
+    tagLabel: She series
+  - key: solo
+    handle: gil-ezra-solo
+    label: SOLO
+    tag: series:solo
+    tagLabel: Solo series
+  - key: intimacy
+    handle: gil-ezra-intimacy
+    label: INTIMACY
+    tag: series:intimacy
+    tagLabel: Intimacy series
+  - key: thoughts
+    handle: gil-ezra-thoughts
+    label: THOUGHTS
+    tag: series:thoughts
+    tagLabel: Thoughts series
+
+slugSeriesPattern: '^\d+-(she|solo|intimacy|thoughts)-'
+
+commerce:
+  currency: ILS
+  defaultPrice: "1250.00"
+  purchaseMode: priced
+
+images:
+  maxWidth: 2400
+  jpegQuality: 85
+
+site:
+  tier: C
+  component: ArtistDetailGilEzra
+  eyebrow: Contemporary Sculpture
+  inGalleryArtists: true
+  inStoreCatalog: true
+  homepageBand: true
+
+shopify:
+  inputsDir: inputs/gil-ezra
+  publishChannels:
+    - headless
+    - online_store
+    - lovable
+
+siteChecklist:
+  - guzmmelier-site/src/lib/shopify/constants.ts — GIL_EZRA_SERIES + STORE_CATALOG
+  - guzmmelier-site/src/pages/ArtistDetailGilEzra.tsx — bespoke Tier C page
+  - guzmmelier-site/src/pages/ArtistDetail.tsx — route gil-ezra → ArtistDetailGilEzra
+  - guzmmelier-site/src/pages/Home.tsx — Gil homepage band
+  - config/design-system.yaml — referencePages /artists/gil-ezra
