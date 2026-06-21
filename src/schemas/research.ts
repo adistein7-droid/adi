@@ -15,7 +15,7 @@ export const ResearchInputSchema = z.object({
 
 /**
  * Design-language imagery candidate discovered by the Research Agent via web_search.
- * Used by the Render step to build the Lovable design reference.
+ * Used by the Render step for page mood / palette in preview.html.
  * Never flows to Content, QA, or Shopify payloads. [Decision 5 #5, Decision 1.2 amendment]
  */
 export const DesignLanguageImageSchema = z.object({
@@ -41,7 +41,7 @@ export const DesignLanguageImageSchema = z.object({
  *
  * Also includes `groupingSuggestions` — non-binding hints the agent may emit
  * when it notices products that could be grouped into a series.
- * Mark controls grouping exclusively via product.yaml `group` field.
+ * Adi controls grouping exclusively via product.yaml `group` field.
  * [Architecture Amendment Decision 1.2 #7]
  */
 export const ResearchReportSchema = z.object({
@@ -68,7 +68,7 @@ export const ResearchReportSchema = z.object({
       designLanguageImagery: z
         .array(DesignLanguageImageSchema)
         .describe(
-          'Web-search-discovered candidate images for Lovable design-language reference. Empty array if zero usable candidates.',
+          'Web-search-discovered candidate images for visual mood analysis. Empty array if zero usable candidates.',
         ),
     })
     .describe(
@@ -90,7 +90,7 @@ export const ResearchReportSchema = z.object({
       }),
     ),
   ).describe(
-    'Non-binding suggestions only. Mark controls grouping exclusively via product.yaml. Never auto-assign group values.',
+    'Non-binding suggestions only. Adi controls grouping exclusively via product.yaml. Never auto-assign group values.',
   ),
 });
 

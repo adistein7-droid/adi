@@ -92,7 +92,7 @@ Missing or placeholder-level fields → `severity: "warning"` if minor; `severit
 - If ANY finding has `severity: "warning"` (and none are `"block"`) → `status: "warning"`
 - If only `severity: "info"` findings (or none) → `status: "pass"`
 
-Write a one-paragraph `summary` suitable for CLI display to Mark.
+Write a one-paragraph `summary` suitable for CLI display to Adi.
 
 ---
 

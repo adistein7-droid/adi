@@ -12,7 +12,7 @@ const baseSummaryInput: FinalSummaryInput = {
     summary: 'All evaluations passed.',
   },
   blockedReason: null,
-  renderResult: { referenceImageCount: 2, warnings: [] },
+  renderResult: { warnings: [] },
   durationMs: 85_000,
   exitCode: 0,
 };
@@ -55,8 +55,9 @@ describe('renderFinalSummary [Story 8.5, FR45]', () => {
   it('includes output paths when exit code is 0', () => {
     const output = renderFinalSummary(baseSummaryInput);
     expect(output).toContain('shopify_payloads.json');
+    expect(output).toContain('presentation_brief.json');
+    expect(output).toContain('presentation-brief.md');
     expect(output).toContain('preview.html');
-    expect(output).toContain('lovable_prompt.md');
   });
 
   it('does NOT include output paths when QA blocked', () => {
@@ -97,20 +98,14 @@ describe('renderFinalSummary [Story 8.5, FR45]', () => {
     expect(output).toContain('Run Complete'); // not blocked
   });
 
-  it('includes reference image count', () => {
-    const output = renderFinalSummary(baseSummaryInput);
-    expect(output).toContain('2 reference image(s)');
-  });
-
   it('shows render warnings when present', () => {
     const output = renderFinalSummary({
       ...baseSummaryInput,
       renderResult: {
-        referenceImageCount: 1,
-        warnings: ['Candidate skipped: HTTP 403'],
+        warnings: ['Could not read product image hero.jpg'],
       },
     });
-    expect(output).toContain('Candidate skipped: HTTP 403');
+    expect(output).toContain('Could not read product image hero.jpg');
   });
 
   it('formats duration in human-readable form', () => {

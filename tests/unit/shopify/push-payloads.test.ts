@@ -89,7 +89,8 @@ describe('pushPayloads [Story 7.2–7.5]', () => {
     await pushPayloads({ runDir, inputDir, client, logger });
 
     expect(client.collections.has('test-artist')).toBe(true);
-    expect(client.collections.has('test-artist--she')).toBe(true);
+    // Series handle `test-artist--she` is normalized to single-dash (Shopify collapses `--`).
+    expect(client.collections.has('test-artist-she')).toBe(true);
   });
 
   it('creates draft products and assigns to collections', async () => {
@@ -105,7 +106,7 @@ describe('pushPayloads [Story 7.2–7.5]', () => {
     // p1 should be assigned to both collections
     const p1Gid = await client.findProductBySlug('p1');
     const artistGid = client.collections.get('test-artist')!;
-    const seriesGid = client.collections.get('test-artist--she')!;
+    const seriesGid = client.collections.get('test-artist-she')!;
     expect(client.assignments.get(p1Gid!)?.has(artistGid)).toBe(true);
     expect(client.assignments.get(p1Gid!)?.has(seriesGid)).toBe(true);
 

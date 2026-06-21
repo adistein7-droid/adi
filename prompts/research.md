@@ -36,7 +36,7 @@ Populate `inferredAnalysis` with your expert interpretation:
 
 ### Design Language Imagery (`inferredAnalysis.designLanguageImagery`)
 
-Search for up to 5 high-quality public images that represent the artist's design language. Target: artist portraits, studio photographs, works in situ (installed in a space), and editorial photographs. These will be used by the Lovable design tool as style references — they must be publicly accessible URLs.
+Search for up to 5 high-quality public images that represent the artist's design language. Target: artist portraits, studio photographs, works in situ (installed in a space), and editorial photographs. These inform page mood in the Presentation Agent and preview — they must be publicly accessible URLs.
 
 For each image: provide the URL, a brief description, the citation source, your rationale for its relevance, the image type, and a confidence score (0.0–1.0).
 
@@ -44,7 +44,7 @@ Return an empty array if you cannot find usable candidates.
 
 ### Grouping Suggestions
 
-If you notice that multiple products share a clear thematic, material, or series relationship, you MAY include non-binding suggestions in `groupingSuggestions`. These are informational only — Mark controls all grouping decisions via `product.yaml`. Never assume a group is correct.
+If you notice that multiple products share a clear thematic, material, or series relationship, you MAY include non-binding suggestions in `groupingSuggestions`. These are informational only — Adi controls all grouping decisions via `product.yaml`. Never assume a group is correct.
 
 ### Data Confidence
 

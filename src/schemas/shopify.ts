@@ -33,6 +33,7 @@ export const ShopifyMetafield = z.object({
     'number_decimal',
     'number_integer',
     'json',
+    'boolean',
   ]),
   value: z.string(),
 });

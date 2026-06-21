@@ -1,8 +1,6 @@
 /**
  * Template functions for the Render step.
- * Two outputs: previewHtml() and lovablePromptMd().
- * Both are deterministic pure functions — no side effects, no timestamps in content.
- * [Decision 5 #2, #7–#9]
+ * Output: previewHtml() — self-contained operator review page.
  */
 
 // ---------------------------------------------------------------------------
@@ -19,14 +17,6 @@ export interface ProductCardData {
   /** data:image/...;base64,... — null when image unavailable */
   imageDataUri: string | null;
   imageAlt: string | null;
-}
-
-export interface ReferenceImageLink {
-  /** Relative filename inside lovable_references/, e.g. "0_portrait.jpg" */
-  filename: string;
-  sourceDescription: string;
-  citation: string;
-  originalUrl: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -52,8 +42,28 @@ export interface PreviewHtmlInput {
 export function previewHtml(input: PreviewHtmlInput): string {
   const { artistName, artistStory, artistShortBio, palette, moodKeywords, products } = input;
 
+  // palette[1] kept as a secondary accent (used for mood chips / keylines).
   const accent = palette[1] ?? '#806040';
-  const mood = moodKeywords.slice(0, 4).join(' · ');
+  const moodChips = moodKeywords
+    .slice(0, 5)
+    .map((k) => `<span class="chip">${escHtml(k)}</span>`)
+    .join('');
+
+  // Two-tone headline echoing the Guzmmelier hero: last word in brand colour.
+  const nameParts = artistName.trim().split(/\s+/);
+  const lastWord = nameParts.length > 1 ? nameParts.pop()! : '';
+  const headWords = nameParts.join(' ');
+  const headline =
+    lastWord === ''
+      ? `<span class="hl">${escHtml(artistName)}</span>`
+      : `${escHtml(headWords)} <span class="hl">${escHtml(lastWord)}</span>`;
+
+  // Hero image: first product's hero (falls back to a placeholder block).
+  const heroImage = products.find((p) => p.imageDataUri != null);
+  const heroMedia =
+    heroImage != null
+      ? `<img class="hero-img" src="${heroImage.imageDataUri}" alt="${escHtml(heroImage.imageAlt ?? artistName)}">`
+      : `<div class="hero-img product-img--placeholder" aria-label="${escHtml(artistName)}"></div>`;
 
   const productCards = products
     .map((p) => {
@@ -65,21 +75,21 @@ export function previewHtml(input: PreviewHtmlInput): string {
       const priceTag =
         p.purchaseMode === 'priced' && p.price != null
           ? `<p class="product-price">€${escHtml(p.price)}</p>`
-          : '';
+          : `<p class="product-price product-price--poa">Price on request</p>`;
 
       const ctaClass =
         p.purchaseMode === 'contact_for_price' ? 'btn btn--inquiry' : 'btn btn--purchase';
 
       return `
-    <article class="product-card">
-      ${imgTag}
-      <div class="product-info">
-        <h3 class="product-title">${escHtml(p.title)}</h3>
-        <div class="product-body">${p.bodyHtml}</div>
-        ${priceTag}
-        <a class="${ctaClass}" href="#" onclick="return false">${escHtml(p.ctaCopy)}</a>
-      </div>
-    </article>`;
+        <article class="product-card">
+          <div class="product-media">${imgTag}</div>
+          <div class="product-info">
+            <h3 class="product-title">${escHtml(p.title)}</h3>
+            <div class="product-body">${p.bodyHtml}</div>
+            ${priceTag}
+            <a class="${ctaClass}" href="#" onclick="return false">${escHtml(p.ctaCopy)}</a>
+          </div>
+        </article>`;
     })
     .join('\n');
 
@@ -89,344 +99,269 @@ export function previewHtml(input: PreviewHtmlInput): string {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${escHtml(artistName)} — Guzmmelier Gallery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --bg: #fafaf7;
-      --text: #1a1a1a;
-      --text-muted: #5c5c5c;
+      --bg: #ffffff;
+      --bg-soft: #f6f5f3;
+      --ink: #0a0a0a;
+      --text: #0a0a0a;
+      --muted: #6b6b6b;
+      --border: #e6e4e0;
+      --brand: #e8742c;
+      --brand-dark: #cf6320;
+      --brand-soft: #fbe9da;
       --accent: ${accent};
-      --border: #e0ddd8;
-      --gutter: 48px;
-      --serif: 'Cormorant Garamond', 'Georgia', 'Times New Roman', serif;
+      --serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
       --sans: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+      --gutter: 48px;
+      --maxw: 1240px;
     }
+    html { scroll-behavior: smooth; }
     body {
-      font-family: var(--serif);
+      font-family: var(--sans);
       background: var(--bg);
       color: var(--text);
-      line-height: 1.75;
-      font-size: 18px;
+      line-height: 1.7;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
     }
-    .wrap { max-width: 1200px; margin: 0 auto; padding: 0 var(--gutter); }
+    .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 var(--gutter); }
+    a { color: inherit; }
 
-    /* Header */
-    .gallery-header {
-      padding: 40px 0 28px;
+    /* Navigation */
+    .nav {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: saturate(140%) blur(8px);
       border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: baseline;
-      gap: 24px;
     }
-    .gallery-name {
-      font-family: var(--sans);
-      font-size: 13px;
-      font-weight: 500;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--text-muted);
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 74px; }
+    .brand {
+      font-family: var(--serif);
+      font-size: 22px; font-weight: 600;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      text-decoration: none; color: var(--ink);
     }
-    .gallery-divider { color: var(--border); }
+    .nav-links { display: flex; align-items: center; gap: 30px; }
+    .nav-link {
+      font-size: 12px; font-weight: 500; letter-spacing: 0.13em;
+      text-transform: uppercase; color: var(--muted);
+      text-decoration: none; transition: color 0.15s;
+    }
+    .nav-link:hover { color: var(--ink); }
+    .nav-link.is-active { color: var(--brand); }
+    .nav-cart {
+      display: inline-flex; width: 18px; height: 18px; color: var(--ink);
+    }
+    @media (max-width: 820px) { .nav-links { gap: 16px; } .nav-link { display: none; } .nav-link.is-active { display: inline; } }
 
-    /* Artist section */
-    .artist-section { padding: var(--gutter) 0; border-bottom: 1px solid var(--border); }
-    .artist-name {
-      font-size: clamp(2rem, 5vw, 3.5rem);
-      font-weight: 300;
-      letter-spacing: -0.01em;
-      line-height: 1.15;
-      margin-bottom: 24px;
+    /* Hero */
+    .hero { padding: 86px 0 96px; }
+    .hero-grid {
+      display: grid; grid-template-columns: 1.05fr 0.95fr;
+      gap: 64px; align-items: center;
     }
-    .artist-story {
-      font-size: 1.1rem;
-      max-width: 720px;
-      color: var(--text);
-      margin-bottom: 20px;
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--brand-soft); color: var(--brand-dark);
+      font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+      padding: 7px 14px;
     }
-    .artist-story p + p { margin-top: 1em; }
-    .artist-bio {
-      font-family: var(--sans);
-      font-size: 14px;
-      color: var(--text-muted);
-      letter-spacing: 0.02em;
-      max-width: 600px;
+    .badge::before { content: ""; width: 6px; height: 6px; background: var(--brand); border-radius: 50%; }
+    .hero-title {
+      font-family: var(--serif);
+      font-size: clamp(2.6rem, 6vw, 4.6rem);
+      font-weight: 500; line-height: 1.04; letter-spacing: -0.01em;
+      margin: 22px 0 24px;
     }
-    .mood-tag {
-      display: inline-block;
-      font-family: var(--sans);
-      font-size: 11px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-top: 28px;
-      opacity: 0.9;
+    .hero-title .hl { color: var(--brand); font-style: italic; }
+    .hero-lead {
+      font-size: 17px; color: var(--muted); line-height: 1.75;
+      max-width: 520px;
+    }
+    .mood-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
+    .chip {
+      font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--accent); border: 1px solid var(--accent);
+      padding: 5px 11px; opacity: 0.85;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
+    .hero-media { position: relative; }
+    .hero-media::after {
+      content: ""; position: absolute; inset: auto -22px -22px auto;
+      width: 70%; height: 70%; background: var(--brand-soft); z-index: -1;
+    }
+    .hero-img {
+      width: 100%; aspect-ratio: 4/5; object-fit: cover; display: block;
+      background: var(--bg-soft);
+      box-shadow: 0 30px 60px -30px rgba(0,0,0,0.35);
     }
 
-    /* Products */
-    .products-section { padding: var(--gutter) 0 calc(var(--gutter) * 2); }
-    .products-section h2 {
-      font-family: var(--sans);
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin-bottom: 40px;
+    /* Buttons */
+    .btn {
+      display: inline-block; font-family: var(--sans);
+      font-size: 13px; font-weight: 500; letter-spacing: 0.06em;
+      text-decoration: none; padding: 14px 28px; border: 1px solid transparent;
+      cursor: pointer; transition: background 0.18s, color 0.18s, border-color 0.18s;
     }
+    .btn--solid { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .btn--solid:hover { background: var(--brand-dark); border-color: var(--brand-dark); }
+    .btn--ghost { background: transparent; color: var(--ink); border-color: #d8d6d2; }
+    .btn--ghost:hover { border-color: var(--ink); }
+
+    /* Statement */
+    .statement { background: var(--bg-soft); padding: 92px 0; }
+    .eyebrow {
+      font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase;
+      color: var(--brand); margin-bottom: 22px;
+    }
+    .statement-body {
+      font-family: var(--serif); font-size: clamp(1.2rem, 2vw, 1.6rem);
+      font-weight: 400; line-height: 1.55; color: var(--ink); max-width: 880px;
+    }
+    .statement-body p + p { margin-top: 0.7em; }
+    .statement-bio {
+      margin-top: 28px; font-size: 15px; color: var(--muted);
+      max-width: 640px;
+    }
+
+    /* Works */
+    .works { padding: 96px 0 110px; }
+    .section-head { text-align: center; margin-bottom: 58px; }
+    .section-head h2 {
+      font-family: var(--serif); font-weight: 500;
+      font-size: clamp(2rem, 4vw, 3rem); line-height: 1.1; margin-bottom: 14px;
+    }
+    .section-head p { color: var(--muted); font-size: 15px; }
     .products-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 40px 32px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 56px 36px;
     }
+    @media (max-width: 980px) { .products-grid { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 900px) {
-      .products-grid { grid-template-columns: 1fr; }
+      .hero-grid { grid-template-columns: 1fr; gap: 44px; }
+      .hero-media { order: -1; }
       :root { --gutter: 24px; }
     }
+    @media (max-width: 640px) { .products-grid { grid-template-columns: 1fr; } }
     .product-card { display: flex; flex-direction: column; }
+    .product-media { overflow: hidden; background: var(--bg-soft); }
     .product-img {
-      width: 100%;
-      aspect-ratio: 4/5;
-      object-fit: cover;
-      display: block;
-      background: var(--border);
-      margin-bottom: 20px;
+      width: 100%; aspect-ratio: 4/5; object-fit: cover; display: block;
+      transition: transform 0.6s cubic-bezier(.2,.6,.2,1);
     }
-    .product-img--placeholder {
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .product-card:hover .product-img { transform: scale(1.045); }
+    .product-img--placeholder { display: flex; align-items: center; justify-content: center; min-height: 320px; }
+    .product-info { flex: 1; display: flex; flex-direction: column; padding-top: 22px; }
+    .product-title { font-family: var(--serif); font-size: 1.4rem; font-weight: 500; line-height: 1.25; }
+    .product-body { font-size: 14px; color: var(--muted); line-height: 1.7; margin-top: 10px; flex: 1; }
+    .product-body p + p { margin-top: 0.7em; }
+    .product-price { font-size: 15px; font-weight: 600; color: var(--ink); margin-top: 16px; }
+    .product-price--poa { font-weight: 500; color: var(--muted); letter-spacing: 0.02em; }
+    .product-card .btn { align-self: flex-start; margin-top: 18px; padding: 12px 22px; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; }
+    .btn--purchase { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .btn--purchase:hover { background: var(--brand-dark); border-color: var(--brand-dark); }
+    .btn--inquiry { background: transparent; color: var(--ink); border-color: var(--ink); }
+    .btn--inquiry:hover { background: var(--ink); color: #fff; }
+
+    /* Footer */
+    .footer { background: #0a0a0a; color: #f3f1ee; padding: 8px 0 0; border-top: 3px solid var(--brand); }
+    .footer-grid {
+      display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 40px;
+      padding: 70px 0 44px;
     }
-    .product-info { flex: 1; display: flex; flex-direction: column; gap: 10px; }
-    .product-title {
-      font-size: 1.1rem;
-      font-weight: 400;
-      letter-spacing: 0.01em;
+    .footer-brand { font-family: var(--serif); font-size: 22px; letter-spacing: 0.18em; text-transform: uppercase; }
+    .footer-tag { color: #a4a09a; font-size: 14px; line-height: 1.7; margin-top: 16px; max-width: 360px; }
+    .footer-col h4 {
+      font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+      color: #fff; margin-bottom: 16px;
     }
-    .product-body {
-      font-family: var(--sans);
-      font-size: 14px;
-      color: var(--text-muted);
-      line-height: 1.6;
-      flex: 1;
-    }
-    .product-price {
-      font-family: var(--sans);
-      font-size: 15px;
-      font-weight: 500;
-      color: var(--text);
-    }
-    .btn {
-      display: inline-block;
-      font-family: var(--sans);
-      font-size: 12px;
-      font-weight: 500;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      text-decoration: none;
-      padding: 12px 24px;
-      border: 1px solid currentColor;
-      cursor: pointer;
-      transition: background 0.15s, color 0.15s;
-      align-self: flex-start;
-      margin-top: 4px;
-    }
-    .btn--purchase { color: var(--text); }
-    .btn--purchase:hover { background: var(--text); color: var(--bg); }
-    .btn--inquiry { color: var(--accent); border-color: var(--accent); }
-    .btn--inquiry:hover { background: var(--accent); color: var(--bg); }
+    .footer-col a { display: block; color: #a4a09a; font-size: 14px; text-decoration: none; margin-bottom: 10px; transition: color 0.15s; }
+    .footer-col a:hover { color: var(--brand); }
+    .footer-bottom { border-top: 1px solid #222; padding: 22px 0 40px; font-size: 12px; color: #8a8680; letter-spacing: 0.04em; }
+    @media (max-width: 760px) { .footer-grid { grid-template-columns: 1fr; gap: 32px; } }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header class="gallery-header">
-      <span class="gallery-name">Guzmmelier</span>
-      <span class="gallery-divider">—</span>
-      <span class="gallery-name">${escHtml(artistName)}</span>
-    </header>
+  <nav class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#">Guzmmelier</a>
+      <div class="nav-links">
+        <a class="nav-link" href="#">Home</a>
+        <a class="nav-link is-active" href="#">Artists</a>
+        <a class="nav-link" href="#">Collections</a>
+        <a class="nav-link" href="#works">Store</a>
+        <a class="nav-link" href="#">Events</a>
+        <a class="nav-link" href="#">About</a>
+        <span class="nav-cart" aria-label="Cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.4 12.2a1.5 1.5 0 0 0 1.5 1.2h8.5a1.5 1.5 0 0 0 1.5-1.2L22 7H6"/></svg></span>
+      </div>
+    </div>
+  </nav>
 
-    <section class="artist-section">
-      <h1 class="artist-name">${escHtml(artistName)}</h1>
-      <div class="artist-story">${artistStory}</div>
-      <p class="artist-bio">${escHtml(artistShortBio)}</p>
-      <p class="mood-tag">${escHtml(mood)}</p>
-    </section>
+  <header class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-text">
+        <span class="badge">Featured Artist</span>
+        <h1 class="hero-title">${headline}</h1>
+        <p class="hero-lead">${escHtml(artistShortBio)}</p>
+        <div class="mood-row">${moodChips}</div>
+        <div class="hero-actions">
+          <a class="btn btn--solid" href="#works">Explore Works</a>
+          <a class="btn btn--ghost" href="#works">Inquire</a>
+        </div>
+      </div>
+      <div class="hero-media">${heroMedia}</div>
+    </div>
+  </header>
 
-    <section class="products-section">
-      <h2>Works</h2>
+  <section class="statement">
+    <div class="wrap">
+      <p class="eyebrow">Story-First Approach</p>
+      <div class="statement-body">${artistStory}</div>
+      <p class="statement-bio">${escHtml(artistShortBio)}</p>
+    </div>
+  </section>
+
+  <section class="works" id="works">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Featured Works</h2>
+        <p>One-of-a-kind pieces by ${escHtml(artistName)}</p>
+      </div>
       <div class="products-grid">
 ${productCards}
       </div>
-    </section>
-  </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">Guzmmelier</div>
+          <p class="footer-tag">A curated house for one-of-a-kind art pieces. Each work tells a story, each creator has a vision.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Explore</h4>
+          <a href="#">Artists</a>
+          <a href="#">Collections</a>
+          <a href="#works">Store</a>
+          <a href="#">Events</a>
+        </div>
+        <div class="footer-col">
+          <h4>Connect</h4>
+          <a href="#">About</a>
+          <a href="#">Contact</a>
+        </div>
+      </div>
+      <div class="footer-bottom">© 2026 Guzmmelier. All rights reserved.</div>
+    </div>
+  </footer>
 </body>
 </html>`;
-}
-
-// ---------------------------------------------------------------------------
-// lovable_prompt.md
-// ---------------------------------------------------------------------------
-
-export interface LovablePromptMdInput {
-  artistName: string;
-  artistStory: string;
-  artistShortBio: string;
-  brandVoicePrinciples: string[];
-  referenceImages: ReferenceImageLink[];
-  pageMood: {
-    palette: string[];
-    moodKeywords: string[];
-    rationale: string;
-  };
-  products: {
-    slug: string;
-    title: string;
-    description: string;
-    ctaCopy: string;
-    purchaseMode: 'priced' | 'contact_for_price';
-    price: string | null | undefined;
-    /** Relative path from the Lovable prompt file root to the product's hero image */
-    heroImagePath: string | null;
-  }[];
-  /** Overrides pageMood for this render if set (Decision 5 #11) */
-  designMoodOverride: string | null | undefined;
-}
-
-/**
- * Markdown handoff file for the Lovable site builder.
- * Structure (Decision 5 #8):
- *   (a) Site-level header — gallery context, brand voice, instructions
- *   (b) Artist section — story + "Design Language Reference" with embedded images + footnotes
- *   (c) Visual direction notes (pageMood or designMoodOverride)
- *   (d) Per-product cards — title, hero image, description, CTA
- */
-export function lovablePromptMd(input: LovablePromptMdInput): string {
-  const {
-    artistName,
-    artistStory,
-    artistShortBio,
-    brandVoicePrinciples,
-    referenceImages,
-    pageMood,
-    products,
-    designMoodOverride,
-  } = input;
-
-  // (a) Site-level header
-  const voiceLines = brandVoicePrinciples.map((p) => `- ${p}`).join('\n');
-
-  const header = `# Lovable Build Prompt — ${artistName} Artist Page
-
-> **Instructions for Lovable:** Build a single-page artist section for the Guzmmelier gallery.
-> This page will be embedded in the existing gallery site. Match the premium, minimalist gallery aesthetic described below.
-> All copy, pricing, and CTAs are provided verbatim — do not rewrite or paraphrase.
-
-## Gallery Context
-
-**Client:** Guzmmelier Gallery  
-**Section:** Artist Collection — ${artistName}  
-**Output:** Standalone artist page or embeddable section component
-
-### Brand Voice Principles
-
-${voiceLines}`;
-
-  // (b) Artist section + reference imagery
-  const refImgSection =
-    referenceImages.length > 0
-      ? `\n### Design Language Reference\n\n${buildReferenceImageBlock(referenceImages)}`
-      : `\n### Design Language Reference\n\n_No reference imagery available for this run. Use the mood and palette below to guide visual decisions._`;
-
-  const artistSection = `## Artist Section
-
-**Collection title:** ${artistName}
-
-**Artist story (use verbatim):**
-
-${artistStory}
-
-**Short bio (use verbatim):**
-
-> ${artistShortBio}
-${refImgSection}`;
-
-  // (c) Visual direction
-  const moodSection = buildMoodSection(pageMood, designMoodOverride);
-
-  // (d) Product cards
-  const productSection = buildProductSection(products);
-
-  // Footnotes for reference image citations
-  const footnotes = buildFootnotes(referenceImages);
-
-  return [header, artistSection, moodSection, productSection, footnotes]
-    .filter(Boolean)
-    .join('\n\n---\n\n');
-}
-
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
-
-function buildReferenceImageBlock(images: ReferenceImageLink[]): string {
-  return images
-    .map((img, i) => {
-      const footnoteMark = `[^${i + 1}]`;
-      return `![${img.sourceDescription}](lovable_references/${img.filename}) ${footnoteMark}`;
-    })
-    .join('\n\n');
-}
-
-function buildMoodSection(
-  pageMood: LovablePromptMdInput['pageMood'],
-  override: string | null | undefined,
-): string {
-  if (override) {
-    return `## Visual Direction\n\n**Design mood override (use this instead of AI recommendation):**\n\n${override}\n\n**Colour palette (still applies):** ${pageMood.palette.join(', ')}`;
-  }
-
-  const paletteSwatches = pageMood.palette.map((c) => `\`${c}\``).join(' · ');
-  const keywords = pageMood.moodKeywords.join(', ');
-
-  return `## Visual Direction
-
-**Mood keywords:** ${keywords}
-
-**Colour palette:** ${paletteSwatches}
-
-**Rationale:** ${pageMood.rationale}`;
-}
-
-function buildProductSection(products: LovablePromptMdInput['products']): string {
-  const cards = products.map((p) => {
-    const priceInfo =
-      p.purchaseMode === 'priced' && p.price != null ? `\n**Price:** €${p.price}` : '';
-
-    const heroImg =
-      p.heroImagePath != null
-        ? `\n**Hero image:** ![${p.title}](${p.heroImagePath})`
-        : '';
-
-    const ctaLabel =
-      p.purchaseMode === 'priced' ? '`Add to Cart`' : '`Inquire About This Piece`';
-
-    return `### ${p.title}
-
-**Product slug:** \`${p.slug}\`${heroImg}${priceInfo}
-
-${p.description}
-
-**CTA:** ${ctaLabel} — copy verbatim: "${p.ctaCopy}"`;
-  });
-
-  return `## Products\n\n${cards.join('\n\n---\n\n')}`;
-}
-
-function buildFootnotes(images: ReferenceImageLink[]): string {
-  if (images.length === 0) return '';
-  const lines = images.map(
-    (img, i) => `[^${i + 1}]: ${img.sourceDescription} — ${img.citation} (${img.originalUrl})`,
-  );
-  return lines.join('\n');
 }
 
 /** Escape HTML special characters for safe injection into templates. */

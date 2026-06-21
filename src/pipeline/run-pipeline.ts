@@ -11,19 +11,25 @@ import { computeInputDigest } from '../persistence/input-digest.js';
 import { parseInputDir } from '../input/parse-input-dir.js';
 import { runAgent } from '../runner/run-agent.js';
 import { researchAgent } from '../agents/research.js';
+import { presentationAgent } from '../agents/presentation.js';
 import { contentAgent } from '../agents/content.js';
 import { qaAgent } from '../agents/qa.js';
 import { executorAgent } from '../agents/executor.js';
 import { assertExecutorAllowedByQA } from './qa-gate.js';
 import { assembleQAInput } from './qa-input.js';
 import { buildExecutorInput } from './build-executor-input.js';
+import { buildPresentationInput } from './build-presentation-input.js';
+import { augmentShopifyPayloads } from './augment-payloads.js';
+import { ShopifyPayloadsSchema } from '../schemas/shopify.js';
 import { runRenderOrchestrator } from '../render/orchestrator.js';
 import { loadBrandRules } from '../config/brand-rules.js';
+import { loadDesignSystem } from '../config/design-system.js';
 import { loadOpenAIEnv } from '../config/env.js';
 import { InputValidationError } from '../errors/map-to-exit-code.js';
 import type { Logger } from '../logging/logger.js';
 import type { QAReport } from '../schemas/qa.js';
 import type { RunConfig } from '../runner/types.js';
+import { renderPresentationBriefMarkdown } from '../presentation/write-brief-markdown.js';
 import type { RunRenderResult } from '../render/orchestrator.js';
 
 // ---------------------------------------------------------------------------
@@ -56,7 +62,7 @@ export interface RunPipelineResult {
 }
 
 /**
- * Executes the full adi_s pipeline: validate → Research → Content → QA → Executor → Render.
+ * Executes the full adi_s pipeline: validate → Research → Presentation → Content → QA → Executor → Render.
  * Each stage is persisted to disk before the next begins. [FR48–FR49, FR51–FR52, Story 8.1]
  *
  * Returns a result object; never throws (all errors are caught internally and reflected
@@ -111,8 +117,9 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RunPipeline
   const config: RunConfig = { models: { default: model }, outputsRoot: resolve(outputsRoot) };
   const ctx = { runId, artistSlug, openai, persistence, config };
 
-  // ── 3. Brand rules ─────────────────────────────────────────────────────────
+  // ── 3. Brand rules + design system ─────────────────────────────────────────
   const brandRules = await loadBrandRules();
+  const designSystem = await loadDesignSystem();
 
   // ── 4. Research Agent ──────────────────────────────────────────────────────
   logger.info('research', 'Calling OpenAI Responses API', { model, tools: '[web_search]' });
@@ -143,7 +150,33 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RunPipeline
     }
   }
 
-  // ── 5. Content Agent ───────────────────────────────────────────────────────
+  // ── 5. Presentation Agent ─────────────────────────────────────────────────
+  logger.info('presentation', 'Calling OpenAI Responses API', { model, tools: '[web_search]' });
+
+  const presentationInput = buildPresentationInput({
+    artistName: inputDir_.artistName,
+    artistSlug,
+    research: researchReport,
+    products: inputDir_.products,
+    designSystem,
+  });
+  const presentationBrief = await runAgent(presentationAgent, presentationInput, ctx);
+
+  const presentationMd = renderPresentationBriefMarkdown(
+    presentationBrief,
+    artistSlug,
+    inputDir_.artistName,
+  );
+  await persistence.writeText('presentation-brief.md', presentationMd);
+
+  logger.info('presentation', 'Presentation brief complete', {
+    tier: presentationBrief.templateRecommendation.tier,
+    component: presentationBrief.templateRecommendation.reactComponent,
+    confidence: presentationBrief.meta.confidence,
+    seriesGroups: String(presentationBrief.collectionPresentation.seriesGroups.length),
+  });
+
+  // ── 6. Content Agent ───────────────────────────────────────────────────────
   logger.info('content', 'Calling OpenAI Responses API', { model });
   logger.info('content', 'Product-level facts being sent to content agent:');
   for (const p of inputDir_.products) {
@@ -170,7 +203,7 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RunPipeline
     logger.info('content', `  Generated title: "${p.title}"`, { slug: p.productSlug });
   }
 
-  // ── 6. QA Agent ────────────────────────────────────────────────────────────
+  // ── 7. QA Agent ────────────────────────────────────────────────────────────
   logger.info('qa', 'Calling OpenAI Responses API', { model });
   logger.info('qa', 'Verified fact sources available to QA:', {
     artistQuotes: String(researchReport.verifiedFacts.quotedFromArtist?.length ?? 0),
@@ -205,7 +238,7 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RunPipeline
   // QA gate — exit early without Executor/Render if blocked [FR26, Story 5.3]
   assertExecutorAllowedByQA(qaReport);
 
-  // ── 7. Executor Agent ──────────────────────────────────────────────────────
+  // ── 8. Executor Agent ──────────────────────────────────────────────────────
   logger.info('executor', 'Calling OpenAI Responses API', { model });
 
   const resolved = shopifyConfig ?? {
@@ -221,13 +254,24 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RunPipeline
     inputDir_.products,
     resolved,
   );
-  const shopifyPayloads = await runAgent(executorAgent, executorInput, ctx);
+  const rawPayloads = await runAgent(executorAgent, executorInput, ctx);
 
-  logger.info('executor', 'Shopify payloads produced', {
+  // Deterministically enrich with the full artist contract (portrait/bio/social/
+  // palette/flags) the headless site reads, then re-persist. Computed from verified
+  // data rather than trusting the LLM to emit well-formed JSON. [Headless spec §4]
+  const shopifyPayloads = augmentShopifyPayloads(rawPayloads, {
+    contentPackage,
+    researchReport,
+    namespace: resolved.metafieldNamespace,
+  });
+  await persistence.writeJson('shopify_payloads.json', shopifyPayloads, ShopifyPayloadsSchema);
+
+  logger.info('executor', 'Shopify payloads produced (enriched)', {
     products: String(shopifyPayloads.products.length),
+    artistMetafields: String(shopifyPayloads.artistCollection.metafields.length),
   });
 
-  // ── 8. Render Step ────────────────────────────────────────────────────────
+  // ── 9. Render Step ────────────────────────────────────────────────────────
   logger.info('render', 'Starting render step');
 
   const renderResult = await runRenderOrchestrator(persistence, { inputDir: absInputDir });
@@ -239,10 +283,10 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RunPipeline
   }
 
   logger.info('render', 'Render complete', {
-    referenceImages: String(renderResult.referenceImageCount),
+    preview: 'preview.html',
   });
 
-  // ── 9. Finalize ───────────────────────────────────────────────────────────
+  // ── 10. Finalize ───────────────────────────────────────────────────────────
   await finalizeRunDir(persistence, 'completed', 0);
   logger.info('cli', 'Run complete', { exit: '0' });
 

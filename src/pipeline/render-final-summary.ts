@@ -11,7 +11,7 @@ export interface FinalSummaryInput {
   qaReport: QAReport | null;
   /** Set to the QABlockedError message when pipeline was blocked. */
   blockedReason: string | null;
-  renderResult: { referenceImageCount: number; warnings: string[] } | null;
+  renderResult: { warnings: string[] } | null;
   /** Wall-clock duration of the run in milliseconds. */
   durationMs: number;
   /** Exit code that will be returned. */
@@ -96,17 +96,14 @@ export function renderFinalSummary(input: FinalSummaryInput): string {
   if (exitCode === 0) {
     lines.push('  Outputs:');
     const artifacts = [
+      'presentation_brief.json',
+      'presentation-brief.md',
       'shopify_payloads.json',
       'preview.html',
-      'lovable_prompt.md',
-      'lovable_references/',
       'run_log.md',
     ];
     for (const artifact of artifacts) {
       lines.push(`    ${runDir}/${artifact}`);
-    }
-    if (renderResult != null && renderResult.referenceImageCount > 0) {
-      lines.push(`    (${renderResult.referenceImageCount} reference image(s) downloaded)`);
     }
     if (renderResult != null && renderResult.warnings.length > 0) {
       lines.push('');
