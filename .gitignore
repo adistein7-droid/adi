@@ -11,6 +11,7 @@ dist/
 # Runtime data (gitignored per AR13, NFR4)
 inputs/
 outputs/
+_lastrun.txt
 
 # Editor / OS
 .DS_Store
