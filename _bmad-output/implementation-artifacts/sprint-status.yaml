@@ -24,11 +24,11 @@
 #   - done: Retrospective has been completed
 
 generated: "2026-05-09T12:00:00Z"
-last_updated: "2026-06-14T22:00:00Z"
+last_updated: "2026-07-07T14:00:00Z"
 project: adi_s
 project_key: NOKEY
 tracking_system: file-system
-story_location: "c:/adi_s/_bmad-output/implementation-artifacts"
+story_location: "c:/PlayGround/adi-main/adi-main/_bmad-output/implementation-artifacts"
 
 development_status:
   epic-1: done
@@ -131,6 +131,7 @@ development_status:
   epic-15: in-progress   # Jun store assistant (daily brief, FAQ, approval-first)
   15-1-shopify-order-read: done
   15-2-jun-brief-command: done
+  15-2b-jun-brief-catalog-hygiene: done   # 2026-07-07: whole-store counts, gaps section (price/description/medium/dimensions/Hebrew), stale queue-advice fix
   15-3-knowledge-base-faq: done
   15-4-order-flag-rules: done
   15-5-jun-unit-tests: done

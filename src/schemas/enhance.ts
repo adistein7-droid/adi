@@ -23,6 +23,10 @@ export const ExistingProductSchema = z.object({
   imageUrls: z.array(z.string()),
   /** True when adi_s.original_body already exists (do not overwrite the backup). */
   hasOriginalBackup: z.boolean(),
+  /** True when adi_s.title_he exists. Absent/null = source didn't report it. */
+  hasHebrewTitle: nullableOptional(z.boolean()),
+  /** True when adi_s.description_he exists. Absent/null = source didn't report it. */
+  hasHebrewDescription: nullableOptional(z.boolean()),
 });
 
 export type ExistingProduct = z.infer<typeof ExistingProductSchema>;

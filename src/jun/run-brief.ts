@@ -32,24 +32,37 @@ export interface RunJunBriefOptions {
   knowledgeRoot?: string;
   junOutputRoot?: string;
   orderLimit?: number;
-  artistCollectionHandle?: string;
   writeFile?: boolean;
 }
 
-async function countDraftProducts(client: ShopifyClient): Promise<number> {
-  const products = await client.listAllProducts();
-  return products.filter((p) => p.status === 'DRAFT').length;
+interface EnhancePreviewsInfo {
+  count: number;
+  /** YYYY-MM-DD of the oldest preview file, or null when none. */
+  oldestDay: string | null;
 }
 
-async function countEnhancePreviews(outputsRoot: string): Promise<number> {
+async function inspectEnhancePreviews(outputsRoot: string): Promise<EnhancePreviewsInfo> {
   const dir = join(outputsRoot, '_enhance');
   let entries: string[];
   try {
     entries = await readdir(dir);
   } catch {
-    return 0;
+    return { count: 0, oldestDay: null };
   }
-  return entries.filter((e) => e.endsWith('.md')).length;
+  const md = entries.filter((e) => e.endsWith('.md'));
+  let oldest: number | null = null;
+  for (const e of md) {
+    try {
+      const st = await stat(join(dir, e));
+      if (oldest == null || st.mtimeMs < oldest) oldest = st.mtimeMs;
+    } catch {
+      continue;
+    }
+  }
+  return {
+    count: md.length,
+    oldestDay: oldest == null ? null : new Date(oldest).toISOString().slice(0, 10),
+  };
 }
 
 export function formatJunBriefMarkdown(result: Omit<JunBriefResult, 'markdown' | 'outputPath'>): string {
@@ -131,16 +144,57 @@ export async function runJunBrief(opts: RunJunBriefOptions): Promise<JunBriefRes
   }
   sections.push({ title: 'Orders', lines: orderLines });
 
-  // ── Catalog ──────────────────────────────────────────────────────────────
+  // ── Catalog (whole store) + hygiene gaps ─────────────────────────────────
   const catalogLines: string[] = [];
+  const gapLines: string[] = [];
+  let draftCount: number | null = null;
   if (opts.client) {
     try {
-      const handle = opts.artistCollectionHandle ?? 'itzik-mevorah';
-      const active = await opts.client.listProductsInCollection(handle);
-      const drafts = await countDraftProducts(opts.client);
+      const all = await opts.client.listAllProducts();
+      const active = all.filter((p) => p.status === 'ACTIVE');
+      const drafts = all.filter((p) => p.status === 'DRAFT');
+      draftCount = drafts.length;
+      const contactForPrice = active.filter((p) => p.purchaseMode === 'contact_for_price');
       catalogLines.push(
-        `- **${active.length}** active in \`${handle}\` collection`,
-        `- **${drafts}** draft product(s) store-wide`,
+        `- **${active.length}** active product(s) store-wide (**${contactForPrice.length}** contact-for-price by design)`,
+        `- **${drafts.length}** draft product(s) awaiting review`,
+      );
+      const byArtist = new Map<string, number>();
+      for (const p of active) {
+        const a = p.artistName?.trim() || 'Unknown artist';
+        byArtist.set(a, (byArtist.get(a) ?? 0) + 1);
+      }
+      const breakdown = [...byArtist.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .map(([a, n]) => `${a} ${n}`)
+        .join(' · ');
+      if (breakdown) catalogLines.push(`- By artist: ${breakdown}`);
+
+      // Hygiene gaps over ACTIVE products (never invent values — flag for Adi).
+      const gap = (label: string, items: typeof active) => {
+        if (items.length === 0) return;
+        const examples = items
+          .slice(0, 3)
+          .map((p) => p.title)
+          .join('; ');
+        gapLines.push(
+          `- **${items.length}** ${label} — e.g. ${examples}${items.length > 3 ? '; …' : ''}`,
+        );
+      };
+      gap(
+        'priced product(s) with missing/zero price',
+        active.filter((p) => p.purchaseMode === 'priced' && !(parseFloat(p.price ?? '0') > 0)),
+      );
+      gap(
+        'product(s) with empty description',
+        active.filter((p) => p.descriptionHtml.trim() === ''),
+      );
+      gap('missing `medium` metafield', active.filter((p) => !p.medium));
+      gap('missing `dimensions` metafield', active.filter((p) => !p.dimensions));
+      gap('missing Hebrew title (`title_he`)', active.filter((p) => p.hasHebrewTitle === false));
+      gap(
+        'missing Hebrew description (`description_he`)',
+        active.filter((p) => p.hasHebrewDescription === false),
       );
     } catch {
       catalogLines.push('- Could not read catalog — check Shopify connection.');
@@ -149,16 +203,33 @@ export async function runJunBrief(opts: RunJunBriefOptions): Promise<JunBriefRes
     catalogLines.push('- Shopify not configured.');
   }
   sections.push({ title: 'Catalog', lines: catalogLines });
+  sections.push({
+    title: 'Catalog gaps',
+    lines:
+      gapLines.length > 0
+        ? [...gapLines, '- Fix via Shopify data (metafields/copy) — no site deploy needed.']
+        : ['- No gaps — every active product has price, description, medium, dimensions, and Hebrew copy.'],
+  });
 
   // ── Approvals inbox ──────────────────────────────────────────────────────
   const inboxLines: string[] = [];
-  const enhanceCount = await countEnhancePreviews(outputsRoot);
-  if (enhanceCount > 0) {
-    inboxLines.push(`- **${enhanceCount}** enhance preview file(s) in \`outputs/_enhance/\` — review before \`--apply\`.`);
+  const previews = await inspectEnhancePreviews(outputsRoot);
+  if (previews.count > 0) {
+    const age = previews.oldestDay ? ` (oldest from ${previews.oldestDay})` : '';
+    inboxLines.push(
+      `- **${previews.count}** enhance preview file(s) in \`outputs/_enhance/\`${age} — review before \`--apply\`, or delete if no longer wanted.`,
+    );
   }
   const newestRun = await findNewestRunDir(outputsRoot);
   if (newestRun) {
-    inboxLines.push(`- Latest pipeline run: \`${newestRun.replace(/\\/g, '/')}\` — push drafts if not yet in Shopify.`);
+    const runPath = newestRun.replace(/\\/g, '/');
+    if (draftCount === 0) {
+      inboxLines.push(`- Latest pipeline run: \`${runPath}\` — no drafts pending in Shopify (already pushed/published).`);
+    } else if (draftCount != null) {
+      inboxLines.push(`- Latest pipeline run: \`${runPath}\` — **${draftCount}** draft(s) in Shopify await review/publish.`);
+    } else {
+      inboxLines.push(`- Latest pipeline run: \`${runPath}\` — push drafts if not yet in Shopify.`);
+    }
   }
   const newestEnhance = await findNewestEnhanceReview(outputsRoot);
   if (newestEnhance) {

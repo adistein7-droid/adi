@@ -145,6 +145,8 @@ function mapProductNode(n: RawProductNode): ExistingProduct {
       .map((x) => x.preview?.image?.url)
       .filter((u): u is string => typeof u === 'string'),
     hasOriginalBackup: mf.has('original_body'),
+    hasHebrewTitle: mf.has('title_he'),
+    hasHebrewDescription: mf.has('description_he'),
   };
 }
 
